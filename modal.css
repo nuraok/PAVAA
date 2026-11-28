@@ -1,0 +1,271 @@
+/* ============================================================
+   modal.css — modal de Biblioteca e Salvos
+   Todas as cores provisórias ficam nas variáveis abaixo:
+   para aplicar as paletas finais, basta trocar aqui.
+   ============================================================ */
+:root {
+    --aside-largura: 17.5rem;      /* igual ao w-70 do aside */
+    --header-altura: 5rem;         /* igual ao h-20 do header */
+    --modal-margem: 12px;
+
+    --modal-escurecer: rgba(0, 0, 0, 0.65);
+    --modal-fundo: #7c3aed;
+    --modal-texto: #ffffff;
+    --modal-botao: rgba(255, 255, 255, 0.18);
+
+    --card-fundo: #ffffff;
+    --card-texto: #1c1917;
+    --card-texto-suave: #57534e;
+
+    --selo-fundo: rgba(0, 0, 0, 0.72);
+    --selo-texto: #ffffff;
+    --destaque: #facc15;
+}
+
+#modal-overlay {
+    position: fixed;
+    top: var(--header-altura);
+    left: var(--aside-largura);
+    right: 0;
+    bottom: 0;
+    z-index: 5;                    /* abaixo do painel de configurações (z-10) */
+    display: flex;
+    padding: var(--modal-margem);
+    background: var(--modal-escurecer);
+}
+
+#modal-overlay[hidden] {
+    display: none;
+}
+
+#modal-panel {
+    flex: 1;
+    min-width: 0;
+    display: flex;
+    flex-direction: column;
+    background: var(--modal-fundo);
+    color: var(--modal-texto);
+    border-radius: 28px;
+    overflow: hidden;
+    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.45);
+}
+
+.modal-topo {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 22px 14px;
+}
+
+.modal-topo h2 {
+    font-size: 1.6rem;
+    font-weight: 700;
+    margin: 0;
+}
+
+#modal-fechar {
+    width: 42px;
+    height: 42px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--modal-botao);
+    color: var(--modal-texto);
+    cursor: pointer;
+}
+
+#modal-fechar:hover {
+    background: rgba(255, 255, 255, 0.3);
+}
+
+#modal-corpo {
+    flex: 1;
+    overflow-y: auto;
+    padding: 4px 22px 22px;
+}
+
+/* ícones */
+#modal-overlay svg {
+    width: 1.1em;
+    height: 1.1em;
+    fill: none;
+    stroke: currentColor;
+    stroke-width: 2;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+}
+
+#modal-fechar svg {
+    width: 22px;
+    height: 22px;
+}
+
+:where(#modal-overlay) button:focus-visible {
+    outline: 3px solid var(--destaque);
+    outline-offset: 2px;
+}
+
+/* ---------- Biblioteca: mosaico estilo Pinterest ---------- */
+.mosaico {
+    column-width: 220px;
+    column-gap: 16px;
+}
+
+.card {
+    break-inside: avoid;
+    margin-bottom: 16px;
+    background: var(--card-fundo);
+    color: var(--card-texto);
+    border-radius: 18px;
+    overflow: hidden;
+    cursor: pointer;
+}
+
+.capa {
+    position: relative;
+}
+
+.capa-img {
+    display: block;
+    width: 100%;
+    height: auto;
+}
+
+.capa-vazia {
+    width: 100%;
+    display: grid;
+    place-items: center;
+    color: rgba(0, 0, 0, 0.28);
+}
+
+#modal-overlay .capa-vazia svg {
+    width: 56px;
+    height: 56px;
+    stroke-width: 1.5;
+}
+
+.card-info {
+    padding: 10px 14px 14px;
+}
+
+.card-info h3 {
+    margin: 0;
+    font-size: 1rem;
+    font-weight: 700;
+}
+
+.card-info p {
+    margin: 2px 0 0;
+    font-size: 0.85rem;
+    color: var(--card-texto-suave);
+}
+
+/* selo do tipo (foto, imagem, vídeo, áudio) */
+.selo {
+    position: absolute;
+    top: 10px;
+    left: 10px;
+    display: inline-flex;
+    align-items: center;
+    gap: 6px;
+    padding: 5px 10px;
+    border-radius: 999px;
+    background: var(--selo-fundo);
+    color: var(--selo-texto);
+    font-size: 0.78rem;
+}
+
+.selo-icone {
+    padding: 7px;
+}
+
+#modal-overlay .selo-icone svg {
+    width: 1.2em;
+    height: 1.2em;
+}
+
+/* botão de salvar */
+.btn-salvar {
+    position: absolute;
+    top: 8px;
+    right: 8px;
+    width: 36px;
+    height: 36px;
+    display: grid;
+    place-items: center;
+    border: 0;
+    border-radius: 50%;
+    background: var(--selo-fundo);
+    color: var(--selo-texto);
+    cursor: pointer;
+}
+
+.btn-salvar:hover {
+    background: #000;
+}
+
+.btn-salvar.ativo {
+    background: var(--destaque);
+    color: #000;
+}
+
+.btn-salvar.ativo svg {
+    fill: currentColor;
+}
+
+/* ---------- Salvos: grade de quadrados ---------- */
+.grade {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+    gap: 14px;
+}
+
+.quadrado {
+    position: relative;
+    aspect-ratio: 1 / 1;
+    border-radius: 16px;
+    overflow: hidden;
+    background: var(--card-fundo);
+    cursor: pointer;
+}
+
+.quadrado .capa-img,
+.quadrado .capa-vazia {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.legenda {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    padding: 22px 10px 8px;
+    background: linear-gradient(transparent, rgba(0, 0, 0, 0.75));
+    color: #fff;
+    font-size: 0.88rem;
+    font-weight: 600;
+}
+
+.vazio {
+    max-width: 36ch;
+    margin: 12vh auto 0;
+    text-align: center;
+    font-size: 1.05rem;
+    line-height: 1.5;
+}
+
+@media (prefers-reduced-motion: no-preference) {
+    #modal-overlay:not([hidden]) #modal-panel {
+        animation: modal-entrada 0.18s ease-out;
+    }
+
+    @keyframes modal-entrada {
+        from { opacity: 0; transform: translateY(8px) scale(0.99); }
+        to   { opacity: 1; transform: none; }
+    }
+}
