@@ -12,55 +12,24 @@
 //   só texto, setas ↑ ↓ para escolher, Enter confirma, Esc fecha).
 // • Clique em bloco: nos recomendados abre o visualizador; nos resultados leva à
 //   biblioteca (com o bloco realçado).
+// • Com a biblioteca ou os salvos abertos, a barra de blocos some: o input passa a
+//   filtrar a lista do modal ao vivo (evento "busca:mudou") e só o autocompletar aparece.
 // depende de: biblioteca.js, comum.js e recomendados.js (window.BP)
 // ============================================================
 (() => {
     const input = document.getElementById('busca');
+    const area = document.getElementById('busca-area');
     const blocos = document.getElementById('busca-blocos');
     const sugestoes = document.getElementById('busca-sugestoes');
-    const { esc, norm, quadrado, ORDEM_TIPOS, ROTULOS, FOCO } = window.BP;
+    const { esc, norm, quadrado, ORDEM_TIPOS, ROTULOS, FOCO, pesquisar, tipoExato } = window.BP;
 
     // ---------- busca ----------
-    const ALIAS_TIPO = {
-        video: ['video', 'videos'],
-        imagem: ['imagem', 'imagens'],
-        foto: ['foto', 'fotos', 'fotografia', 'fotografias'],
-        audio: ['audio', 'audios']
-    };
-
-    const tipoExato = (q) => ORDEM_TIPOS.find((t) => ALIAS_TIPO[t].includes(q)) || null;
-
-    function pontuar(item, q) {
-        const titulo = norm(item.titulo);
-        const regiao = norm(item.regiao);
-        const categoria = norm(item.categoria);
-        const tipo = ALIAS_TIPO[item.tipo].join(' ');
-        const tudo = `${titulo} | ${regiao} | ${categoria} | ${tipo}`;
-
-        const palavras = q.split(/\s+/).filter(Boolean);
-        if (!palavras.every((p) => tudo.includes(p))) return 0;
-
-        if (titulo === q) return 4;
-        if (titulo.includes(q)) return 3;
-        if (regiao === q || categoria === q) return 2;
-        return 1;
-    }
-
     function buscar(texto) {
         const q = norm(texto);
         if (!q) return { modo: 'recomendados', itens: conteudos, mostrados: window.BP.recomendados.itens() };
 
-        const tipo = tipoExato(q);
-        if (tipo) {
-            const itens = conteudos.filter((i) => i.tipo === tipo);
-            return { modo: 'tipo', itens, mostrados: itens };
-        }
-
-        const itens = conteudos
-            .map((item) => ({ item, pontos: pontuar(item, q) }))
-            .filter((x) => x.pontos > 0)
-            .sort((a, b) => b.pontos - a.pontos)
-            .map((x) => x.item);
+        const itens = pesquisar(texto);
+        if (tipoExato(q)) return { modo: 'tipo', itens, mostrados: itens };
 
         // 1 de cada tipo, o mais relevante primeiro
         const mostrados = ORDEM_TIPOS.map((t) => itens.find((i) => i.tipo === t)).filter(Boolean);
@@ -97,12 +66,15 @@
     let lista = [];            // sugestões visíveis
     let ativa = -1;            // sugestão destacada pelas setas
     let aberto = true;         // o autocompletar pode aparecer (Esc / clicar fora fecham)
+    let emModal = false;       // biblioteca / salvos abertos: o input filtra o modal
+    const placeholderOriginal = input.placeholder;
 
     // ---------- desenho ----------
     const acao = (atributo, texto) =>
         `<button type="button" ${atributo} class="underline cursor-pointer text-stone-700 hover:text-black ${FOCO}">${texto}</button>`;
 
     function desenharBlocos() {
+        if (emModal) return;     // dentro do modal não há barra de blocos
         const texto = input.value;
         const r = buscar(texto);
         atual = { modo: r.modo, itens: r.itens, texto };
@@ -138,6 +110,14 @@
 
         const visivel = lista.length > 0;
         sugestoes.classList.toggle('hidden', !visivel);
+
+        // no modal só o autocompletar aparece, sozinho, na largura do input
+        blocos.classList.toggle('hidden', emModal);
+        area.classList.toggle('h-35', !emModal);
+        area.classList.toggle('hidden', emModal && !visivel);
+        sugestoes.classList.toggle('w-full', emModal);
+        sugestoes.classList.toggle('max-h-72', emModal);
+        sugestoes.classList.toggle('w-[38%]', !emModal);
         input.setAttribute('aria-expanded', visivel);
         if (ativa >= 0) input.setAttribute('aria-activedescendant', `sugestao-${ativa}`);
         else input.removeAttribute('aria-activedescendant');
@@ -154,20 +134,24 @@
 
     // ---------- ações ----------
     // leva à biblioteca com os resultados (e realça o bloco clicado, se houver)
+    // (o modal usa o texto que já está no input; dentro dele, a lista já é filtrada ao vivo)
     function irParaBiblioteca(destacar) {
-        const { modo, itens, texto } = atual;
-        if (itens.length === 0) return;
-        const titulo = modo === 'recomendados' ? null : `Resultados para “${texto.trim()}”`;
+        if (emModal || atual.itens.length === 0) return;
         aberto = false;
         desenharSugestoes();
-        window.BP.abrirBiblioteca(itens, titulo, destacar);
+        window.BP.abrirBiblioteca(destacar);
     }
+
+    // avisa o modal (biblioteca / salvos) que o texto mudou
+    const notificar = () =>
+        document.dispatchEvent(new CustomEvent('busca:mudou', { detail: { texto: input.value } }));
 
     function escolher(termo) {
         input.value = termo;
         ativa = -1;
         aberto = false;      // como no navegador: escolheu, a lista fecha
         atualizar();
+        notificar();
         input.focus();
     }
 
@@ -181,6 +165,7 @@
         ativa = -1;
         aberto = true;
         atualizar();
+        notificar();
     });
 
     input.addEventListener('focus', () => {
@@ -234,7 +219,7 @@
         const bloco = e.target.closest('[data-id]');
         if (!bloco) return;
         if (atual.modo === 'recomendados') {
-            document.dispatchEvent(new CustomEvent('conteudo:abrir', { detail: window.BP.achar(bloco.dataset.id) }));
+            document.dispatchEvent(new CustomEvent('conteudo:abrir', { detail: { item: window.BP.achar(bloco.dataset.id) } }));
         } else {
             irParaBiblioteca(bloco.dataset.id);
         }
@@ -242,10 +227,25 @@
 
     // o mapa mudou os recomendados: limpa o texto para a barra mostrá-los
     document.addEventListener('recomendados:mudou', (e) => {
-        if (e.detail.origem === 'mapa') input.value = '';
+        if (e.detail.origem === 'mapa' && input.value) {
+            input.value = '';
+            notificar();
+        }
         ativa = -1;
         atualizar();
     });
+
+    // entrou/saiu da biblioteca ou dos salvos
+    document.addEventListener('modal:mudou', (e) => {
+        emModal = e.detail.aberto;
+        input.placeholder = !emModal ? placeholderOriginal
+            : e.detail.tela === 'salvos' ? 'Buscar nos salvos' : 'Buscar na biblioteca';
+        aberto = false;
+        atualizar();
+    });
+
+    // o modal lê o texto atual ao abrir
+    window.BP.textoBusca = () => input.value;
 
     atualizar();
 })();

@@ -10,18 +10,26 @@
 //   vídeo .. midia.audio (faixa separada) ou, se não houver, o som de midia.video / midia.src
 // Links do YouTube ainda não tocam aqui (só no visualizador).
 //
-// depende de: comum.js (window.BP)
+// O botão no topo do card oculta o player numa caixa pequena (só título e disco).
+// A cor do disco acompanha a região do conteúdo que está tocando.
+//
+// Com a biblioteca ou os salvos abertos, fica translúcido para não atrapalhar a leitura
+// e volta ao normal ao passar o mouse (ou ao focar com o teclado).
+//
+// depende de: comum.js (window.BP) e do evento "modal:mudou" (modal.js)
 // ============================================================
 (() => {
     const { icone, esc, ROTULOS, FOCO, listaAudio, youtubeId } = window.BP;
 
     // ---------- estrutura ----------
-    const vinil = (extra = '') => `
+    const COR_PADRAO = '#e11d2a';
+
+    const vinil = (cor, extra = '') => `
         <svg viewBox="0 0 100 100" aria-hidden="true" class="size-14 ${extra}">
             <circle cx="50" cy="50" r="48" fill="#111"/>
             <circle cx="50" cy="50" r="38" fill="none" stroke="#333" stroke-width="2"/>
             <circle cx="50" cy="50" r="28" fill="none" stroke="#333" stroke-width="2"/>
-            <circle cx="50" cy="50" r="16" fill="#e11d2a"/>
+            <circle cx="50" cy="50" r="16" fill="${cor}"/>
             <circle cx="50" cy="50" r="3.5" fill="#f5f5f4"/>
             <path d="M50 9a41 41 0 0 1 35 19" fill="none" stroke="#fff" stroke-opacity=".3" stroke-width="3" stroke-linecap="round"/>
         </svg>`;
@@ -35,14 +43,20 @@
     raiz.setAttribute('aria-label', 'Lista de áudio');
     raiz.className = 'fixed right-3 bottom-3 z-10 w-72 rounded-3xl bg-white p-3 text-stone-900 shadow-2xl';
     raiz.innerHTML = `
+        <button type="button" id="pa-minimizar" aria-expanded="true" aria-label="Ocultar o player"
+            class="absolute -top-3 left-1/2 grid h-6 w-10 -translate-x-1/2 place-items-center rounded-full bg-white text-stone-700 shadow-md cursor-pointer hover:bg-stone-100 ${FOCO}">
+            <span id="pa-min-seta" class="rotate-180">${icone('seta', 'size-4')}</span>
+        </button>
+
         <div class="flex items-center gap-3">
             <div class="min-w-0 flex-1">
                 <p id="pa-titulo" class="truncate font-bold"></p>
                 <p id="pa-sub" class="truncate text-xs"></p>
             </div>
-            <div id="pa-disco" class="grid size-16 shrink-0 place-items-center rounded-xl bg-red-500"></div>
+            <div id="pa-disco" class="grid size-16 shrink-0 place-items-center rounded-xl bg-red-500 transition-colors duration-300"></div>
         </div>
 
+        <div id="pa-corpo">
         <input type="range" id="pa-progresso" min="0" max="1000" value="0" aria-label="Progresso da faixa"
             class="mt-3 w-full cursor-pointer accent-red-500 disabled:cursor-not-allowed">
         <div class="flex justify-between text-[11px] text-stone-500">
@@ -60,13 +74,15 @@
             <span id="pa-contagem"></span>
             <span id="pa-seta" class="rotate-180">${icone('seta', 'size-4')}</span>
         </button>
-        <ul id="pa-lista" class="mt-1 hidden max-h-44 overflow-y-auto"></ul>`;
+        <ul id="pa-lista" class="mt-1 hidden max-h-44 overflow-y-auto"></ul>
+        </div>`;
     document.body.appendChild(raiz);
 
     const $ = (id) => raiz.querySelector(`#${id}`);
     const elTitulo = $('pa-titulo'), elSub = $('pa-sub'), elDisco = $('pa-disco');
     const elProgresso = $('pa-progresso'), elAtual = $('pa-atual'), elTotal = $('pa-total');
     const btnAnterior = $('pa-anterior'), btnTocar = $('pa-tocar'), btnProximo = $('pa-proximo');
+    const elCorpo = $('pa-corpo'), btnMin = $('pa-minimizar'), elMinSeta = $('pa-min-seta');
     const btnAbrir = $('pa-abrir'), elContagem = $('pa-contagem'), elSeta = $('pa-seta'), elLista = $('pa-lista');
 
     // ---------- estado ----------
@@ -112,7 +128,9 @@
             ? fila.map((item, i) => `
                 <li class="flex items-center gap-1 rounded-lg ${i === idx ? 'bg-stone-100' : ''}">
                     <button type="button" data-faixa="${i}" class="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1.5 py-1 text-left cursor-pointer hover:bg-stone-100 ${FOCO}">
-                        <span class="grid size-8 shrink-0 place-items-center rounded-md text-black/40" style="background:${CORES_REGIAO[item.regiao] || '#888'}">${icone(item.tipo, 'size-4')}</span>
+                        ${item.midia && item.midia.capa
+                            ? `<img src="${esc(item.midia.capa)}" alt="" class="size-8 shrink-0 rounded-md object-cover">`
+                            : `<span class="grid size-8 shrink-0 place-items-center rounded-md text-black/40" style="background:${CORES_REGIAO[item.regiao] || '#888'}">${icone(item.tipo, 'size-4')}</span>`}
                         <span class="min-w-0">
                             <span class="block truncate text-sm font-semibold">${esc(item.titulo)}</span>
                             <span class="block truncate text-[11px] text-stone-500">${ROTULOS[item.tipo]} · ${esc(item.regiao)}</span>
@@ -133,7 +151,9 @@
         elSub.textContent = aviso
             || (item ? `${ROTULOS[item.tipo]} · ${item.regiao}` : 'Adicione vídeos e áudios pelo visualizador');
 
-        elDisco.innerHTML = vinil(tocando ? 'motion-safe:animate-spin' : '');
+        const cor = (item && CORES_REGIAO[item.regiao]) || COR_PADRAO;
+        elDisco.style.background = cor;
+        elDisco.innerHTML = vinil(cor, tocando ? 'motion-safe:animate-spin' : '');
         if (tocando) elDisco.firstElementChild.style.animationDuration = '4s';
 
         btnAnterior.innerHTML = icone('anterior', 'size-5');
@@ -225,7 +245,23 @@
         }
     }
 
+    // ---------- ocultar / mostrar ----------
+    const CHAVE_MIN = 'brasilplural:player-minimizado';
+
+    function minimizar(sim, guardar = true) {
+        elCorpo.classList.toggle('hidden', sim);
+        raiz.classList.toggle('w-72', !sim);
+        raiz.classList.toggle('w-64', sim);
+        elMinSeta.classList.toggle('rotate-180', !sim);
+        btnMin.setAttribute('aria-expanded', !sim);
+        btnMin.setAttribute('aria-label', sim ? 'Mostrar o player' : 'Ocultar o player');
+        if (!guardar) return;
+        try { localStorage.setItem(CHAVE_MIN, sim ? '1' : '0'); } catch (e) { /* vale só nesta visita */ }
+    }
+
     // ---------- eventos ----------
+    btnMin.addEventListener('click', () => minimizar(!elCorpo.classList.contains('hidden')));
+
     btnTocar.addEventListener('click', () => (tocando ? pausar() : tocar()));
     btnAnterior.addEventListener('click', () => ir(-1));
     btnProximo.addEventListener('click', () => ir(1));
@@ -272,6 +308,17 @@
     });
 
     document.addEventListener('lista-audio:mudou', sincronizar);
+
+    // translúcido só enquanto a biblioteca / salvos estão abertos
+    raiz.classList.add('transition-opacity', 'duration-200');
+    document.addEventListener('modal:mudou', (e) => {
+        ['opacity-30', 'hover:opacity-100', 'focus-within:opacity-100']
+            .forEach((classe) => raiz.classList.toggle(classe, e.detail.aberto));
+    });
+
+    let minimizadoAntes = false;
+    try { minimizadoAntes = localStorage.getItem(CHAVE_MIN) === '1'; } catch (e) { /* ignora */ }
+    minimizar(minimizadoAntes, false);
 
     sincronizar();
 })();

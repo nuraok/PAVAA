@@ -9,8 +9,11 @@
 // ============================================================
 (() => {
     // ---------- constantes ----------
-    const ORDEM_TIPOS = ['video', 'imagem', 'foto', 'audio'];
-    const ROTULOS = { foto: 'Foto', imagem: 'Imagem', video: 'Vídeo', audio: 'Áudio' };
+    // (o tipo antigo "imagem" virou "foto": se sobrar algum nos dados, é convertido aqui)
+    conteudos.forEach((c) => { if (c.tipo === 'imagem') c.tipo = 'foto'; });
+
+    const ORDEM_TIPOS = ['video', 'foto', 'audio'];
+    const ROTULOS = { foto: 'Foto', video: 'Vídeo', audio: 'Áudio' };
     const FOCO = 'focus-visible:outline-3 focus-visible:outline-yellow-400 focus-visible:outline-offset-2';
 
     // ---------- textos ----------
@@ -27,7 +30,6 @@
     // ---------- ícones ----------
     const DESENHOS = {
         foto: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
-        imagem: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/>',
         video: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/>',
         audio: '<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/>',
         salvar: '<path d="M6 3h12v18l-6-4-6 4z"/>',
@@ -37,6 +39,8 @@
         anterior: '<path d="M6 5v14M19 5L9 12l10 7z"/>',
         proximo: '<path d="M18 5v14M5 5l10 7L5 19z"/>',
         seta: '<path d="M6 15l6-6 6 6"/>',
+        esquerda: '<path d="M15 6l-6 6 6 6"/>',
+        direita: '<path d="M9 6l6 6-6 6"/>',
         fechar: '<path d="M6 6l12 12M18 6L6 18"/>'
     };
 
@@ -104,6 +108,49 @@
         return m ? m[1] : null;
     };
 
+    // ---------- pesquisa (usada pela barra de blocos e pelo modal da biblioteca) ----------
+    const ALIAS_TIPO = {
+        video: ['video', 'videos'],
+        foto: ['foto', 'fotos', 'fotografia', 'fotografias', 'imagem', 'imagens'],
+        audio: ['audio', 'audios']
+    };
+
+    // "video", "imagens"... -> o tipo; qualquer outra coisa -> null
+    const tipoExato = (q) => ORDEM_TIPOS.find((t) => ALIAS_TIPO[t].includes(q)) || null;
+
+    function pontuar(item, q) {
+        const titulo = norm(item.titulo);
+        const regiao = norm(item.regiao);
+        const categoria = norm(item.categoria);
+        const tipo = ALIAS_TIPO[item.tipo].join(' ');
+        const tudo = `${titulo} | ${regiao} | ${categoria} | ${tipo}`;
+
+        const palavras = q.split(/\s+/).filter(Boolean);
+        if (!palavras.every((p) => tudo.includes(p))) return 0;
+
+        if (titulo === q) return 4;
+        if (titulo.includes(q)) return 3;
+        if (regiao === q || categoria === q) return 2;
+        return 1;
+    }
+
+    // itens de `lista` que combinam com o texto (título, tipo, região ou categoria).
+    // sem texto: a lista inteira; só um tipo ("video"): todos os itens daquele tipo;
+    // senão: os mais relevantes primeiro
+    function pesquisar(texto, lista = conteudos) {
+        const q = norm(texto);
+        if (!q) return lista;
+
+        const tipo = tipoExato(q);
+        if (tipo) return lista.filter((i) => i.tipo === tipo);
+
+        return lista
+            .map((item) => ({ item, pontos: pontuar(item, q) }))
+            .filter((x) => x.pontos > 0)
+            .sort((a, b) => b.pontos - a.pontos)
+            .map((x) => x.item);
+    }
+
     // só vídeo e áudio têm som (podem ir para a lista de áudio)
     const temSom = (item) => item.tipo === 'audio' || item.tipo === 'video';
 
@@ -112,6 +159,7 @@
         esc, norm, achar,
         icone, capaHTML, quadrado,
         salvos, listaAudio, temSom, youtubeId,
+        pesquisar, tipoExato,
         // atalhos usados pelos outros arquivos
         salvo: salvos.tem,
         alternarSalvo: salvos.alternar

@@ -1,7 +1,7 @@
 // ============================================================
 // biblioteca.js — dados dos conteúdos (só dados, sem layout)
 // ============================================================
-// Cada conteúdo é um objeto. Tipos aceitos: "foto" | "imagem" | "video" | "audio"
+// Cada conteúdo é um objeto. Tipos aceitos: "foto" | "video" | "audio"
 //
 // midia.capa  -> imagem de prévia (sempre aparece no card). Se for null,
 //                o card usa a cor da região como capa provisória.
@@ -66,7 +66,7 @@ const conteudos = [
     {
         id: "acaraje",
         titulo: "Acarajé",
-        tipo: "imagem",
+        tipo: "foto",
         regiao: "Nordeste",
         estado: "BA",
         categoria: "Culinária",
@@ -110,7 +110,7 @@ const conteudos = [
     {
         id: "cais-do-valongo",
         titulo: "Cais do Valongo",
-        tipo: "imagem",
+        tipo: "foto",
         regiao: "Sudeste",
         estado: "RJ",
         categoria: "Cultura afro-brasileira",

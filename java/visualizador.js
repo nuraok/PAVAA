@@ -3,11 +3,15 @@
 // informações num painel à direita e X no canto superior esquerdo.
 // depende de: modal.js (window.BP), biblioteca.js, mapa.js (estadosBrasil)
 //
+// Vindo da biblioteca ou dos salvos, ganha setas ← → para passar ao conteúdo anterior /
+// próximo da mesma lista (a seta some no primeiro e no último). O evento
+// "conteudo:abrir" leva detail = { item, lista }; sem lista, não há setas.
+//
 // Vídeo e áudio ganham o botão "Adicionar à lista de áudio" (window.BP.listaAudio),
 // que alimenta o futuro modal de sons ("lista-audio:mudou").
 //
 // Aceita, em item.midia:
-//   foto/imagem -> src (ou capa)
+//   foto        -> src (ou capa)
 //   video       -> src ou video  (arquivo .mp4 ou link do YouTube)
 //   audio       -> src ou audio  (arquivo .mp3 ou link do YouTube)
 // ============================================================
@@ -24,8 +28,14 @@
     raiz.innerHTML = `
         <button type="button" id="visualizador-fechar" aria-label="Fechar"
             class="absolute top-4 left-4 z-10 size-11 grid place-items-center rounded-full bg-white/15 text-white hover:bg-white/25 cursor-pointer ${FOCO}">${icone('fechar', 'size-5')}</button>
-        <div class="flex size-full">
-            <div id="visualizador-conteudo" class="flex-1 min-w-0 flex flex-col items-center justify-center p-16"></div>
+        <div class="flex size-full" data-fecha>
+            <div class="relative min-w-0 flex-1" data-fecha>
+                <button type="button" id="visualizador-anterior" aria-label="Conteúdo anterior"
+                    class="hidden absolute left-4 top-1/2 z-10 size-12 -translate-y-1/2 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25 cursor-pointer ${FOCO}">${icone('esquerda', 'size-6')}</button>
+                <div id="visualizador-conteudo" data-fecha class="flex size-full flex-col items-center justify-center p-16"></div>
+                <button type="button" id="visualizador-proximo" aria-label="Próximo conteúdo"
+                    class="hidden absolute right-4 top-1/2 z-10 size-12 -translate-y-1/2 place-items-center rounded-full bg-white/15 text-white hover:bg-white/25 cursor-pointer ${FOCO}">${icone('direita', 'size-6')}</button>
+            </div>
             <aside id="visualizador-info" class="w-80 shrink-0 m-3 rounded-3xl bg-white text-stone-900 p-6 overflow-y-auto"></aside>
         </div>`;
     document.body.appendChild(raiz);
@@ -33,6 +43,8 @@
     const btnFechar = raiz.querySelector('#visualizador-fechar');
     const areaConteudo = raiz.querySelector('#visualizador-conteudo');
     const areaInfo = raiz.querySelector('#visualizador-info');
+    const btnAnterior = raiz.querySelector('#visualizador-anterior');
+    const btnProximo = raiz.querySelector('#visualizador-proximo');
 
     // ---------- conteúdo ----------
 
@@ -45,7 +57,7 @@
     function conteudoHTML(item) {
         const m = item.midia || {};
 
-        if (item.tipo === 'foto' || item.tipo === 'imagem') {
+        if (item.tipo === 'foto') {
             const src = m.src || m.capa;
             return src
                 ? `<img src="${esc(src)}" alt="${esc(item.titulo)}" class="max-h-[80vh] max-w-full object-contain rounded-xl shadow-2xl">`
@@ -100,17 +112,42 @@
     // ---------- abrir / fechar ----------
     let itemAtual = null;
     let focoAnterior = null;
+    let lista = null;      // itens da biblioteca / salvos, na ordem em que aparecem
+    let indice = -1;
 
     const estaAberto = () => !raiz.classList.contains('hidden');
 
-    function abrir(item) {
+    // mostra o item atual e acerta as setas (sem seta à esquerda no 1º, nem à direita no último)
+    function desenhar() {
+        areaConteudo.innerHTML = conteudoHTML(itemAtual);
+        areaInfo.innerHTML = infoHTML(itemAtual);
+        const tem = (mostrar, botao) => {
+            botao.classList.toggle('hidden', !mostrar);
+            botao.classList.toggle('grid', mostrar);
+        };
+        tem(lista !== null && indice > 0, btnAnterior);
+        tem(lista !== null && indice < (lista ? lista.length - 1 : 0), btnProximo);
+    }
+
+    function abrir(item, contexto) {
         if (!item) return;
         if (!estaAberto()) focoAnterior = document.activeElement;
         itemAtual = item;
-        areaConteudo.innerHTML = conteudoHTML(item);
-        areaInfo.innerHTML = infoHTML(item);
+        indice = Array.isArray(contexto) ? contexto.findIndex((i) => i.id === item.id) : -1;
+        lista = indice >= 0 && contexto.length > 1 ? contexto : null;
+        desenhar();
         raiz.classList.remove('hidden');
         btnFechar.focus();
+    }
+
+    // passa para o conteúdo anterior (-1) ou próximo (+1) da lista
+    function ir(delta) {
+        if (!lista) return;
+        const novo = indice + delta;
+        if (novo < 0 || novo >= lista.length) return;
+        indice = novo;
+        itemAtual = lista[novo];
+        desenhar();
     }
 
     function fechar() {
@@ -118,17 +155,26 @@
         raiz.classList.add('hidden');
         areaConteudo.innerHTML = '';   // para vídeo e áudio ao fechar
         itemAtual = null;
+        lista = null;
+        indice = -1;
         if (focoAnterior && focoAnterior.focus) focoAnterior.focus();
     }
 
     // ---------- eventos ----------
-    document.addEventListener('conteudo:abrir', (e) => abrir(e.detail));
+    // detail = { item, lista }  (ou o próprio item, sem lista)
+    document.addEventListener('conteudo:abrir', (e) => {
+        const d = e.detail || {};
+        abrir(d.item || d, d.lista);
+    });
+
+    btnAnterior.addEventListener('click', () => ir(-1));
+    btnProximo.addEventListener('click', () => ir(1));
 
     btnFechar.addEventListener('click', fechar);
 
     // clicar no fundo escuro fecha
     raiz.addEventListener('click', (e) => {
-        if (e.target === raiz || e.target === areaConteudo || e.target === areaConteudo.parentElement) fechar();
+        if (e.target === raiz || e.target.hasAttribute('data-fecha')) fechar();
     });
 
     // Esc fecha só o visualizador (captura: roda antes dos outros Esc da página)
@@ -138,6 +184,13 @@
             fechar();
         }
     }, true);
+
+    // ← → trocam de conteúdo (menos quando o foco está num player, onde as setas buscam no tempo)
+    document.addEventListener('keydown', (e) => {
+        if (!estaAberto() || (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight')) return;
+        if (e.target.closest && e.target.closest('video, audio, input, select, textarea')) return;
+        ir(e.key === 'ArrowLeft' ? -1 : 1);
+    });
 
     // salvar e lista de áudio (redesenha o painel e devolve o foco ao mesmo botão)
     areaInfo.addEventListener('click', (e) => {
