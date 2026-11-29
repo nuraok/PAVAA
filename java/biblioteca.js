@@ -7,6 +7,7 @@
 //                o card usa a cor da região como capa provisória.
 // midia.src   -> o conteúdo em si (arquivo ou link da foto/imagem/vídeo/áudio)
 // midia.audio / midia.video -> faixas separadas, só se precisar
+// estado      -> sigla do estado (AM, PE, RJ...), usada ao clicar no mapa
 // proporcao   -> só vale enquanto não há capa real (dá altura variável no mosaico)
 
 const CORES_REGIAO = {
@@ -23,6 +24,7 @@ const conteudos = [
         titulo: "Shabono Yanomami",
         tipo: "foto",
         regiao: "Norte",
+        estado: "AM",
         categoria: "Povos indígenas",
         proporcao: "4/5",
         midia: { capa: null, src: null, audio: null, video: null },
@@ -33,6 +35,7 @@ const conteudos = [
         titulo: "Marabaixo",
         tipo: "video",
         regiao: "Norte",
+        estado: "AP",
         categoria: "Cultura afro-brasileira",
         proporcao: "16/10",
         midia: { capa: null, src: null, audio: null, video: null },
@@ -43,6 +46,7 @@ const conteudos = [
         titulo: "Carimbó",
         tipo: "audio",
         regiao: "Norte",
+        estado: "PA",
         categoria: "Música",
         proporcao: "1/1",
         midia: { capa: null, src: null, audio: null, video: null },
@@ -53,6 +57,7 @@ const conteudos = [
         titulo: "Círio de Nazaré",
         tipo: "foto",
         regiao: "Norte",
+        estado: "PA",
         categoria: "Festas e tradições",
         proporcao: "3/4",
         midia: { capa: null, src: null, audio: null, video: null },
@@ -63,6 +68,7 @@ const conteudos = [
         titulo: "Acarajé",
         tipo: "imagem",
         regiao: "Nordeste",
+        estado: "BA",
         categoria: "Culinária",
         proporcao: "1/1",
         midia: { capa: null, src: null, audio: null, video: null },
@@ -73,6 +79,7 @@ const conteudos = [
         titulo: "Frevo",
         tipo: "video",
         regiao: "Nordeste",
+        estado: "PE",
         categoria: "Música",
         proporcao: "4/3",
         midia: { capa: null, src: null, audio: null, video: null },
@@ -83,6 +90,7 @@ const conteudos = [
         titulo: "Luiz Gonzaga",
         tipo: "audio",
         regiao: "Nordeste",
+        estado: "PE",
         categoria: "Personalidades",
         proporcao: "4/5",
         midia: { capa: null, src: null, audio: null, video: null },
@@ -93,6 +101,7 @@ const conteudos = [
         titulo: "Comunidade Kalunga",
         tipo: "foto",
         regiao: "Centro-Oeste",
+        estado: "GO",
         categoria: "Cultura afro-brasileira",
         proporcao: "3/2",
         midia: { capa: null, src: null, audio: null, video: null },
@@ -103,6 +112,7 @@ const conteudos = [
         titulo: "Cais do Valongo",
         tipo: "imagem",
         regiao: "Sudeste",
+        estado: "RJ",
         categoria: "Cultura afro-brasileira",
         proporcao: "5/4",
         midia: { capa: null, src: null, audio: null, video: null },
@@ -113,6 +123,7 @@ const conteudos = [
         titulo: "Semana Farroupilha",
         tipo: "foto",
         regiao: "Sul",
+        estado: "RS",
         categoria: "Festas e tradições",
         proporcao: "4/5",
         midia: { capa: null, src: null, audio: null, video: null },

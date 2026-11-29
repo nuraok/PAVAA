@@ -1,26 +1,26 @@
 // ============================================================
-// busca.js — busca do header: blocos recomendados + sugestões escritas
-// depende de: biblioteca.js (conteudos, CORES_REGIAO) e modal.js (window.BP)
+// busca.js — barra de busca do header
 //
-// Regras:
-//  - vazio ............ 1 bloco de cada tipo (recomendados)
-//  - tipo exato ....... (ex.: "imagem") só os itens daquele tipo
-//  - qualquer outra ... itens que combinam com título, tipo, região ou categoria;
-//                       nos blocos aparece 1 de cada tipo (o mais relevante)
-//  - Enter / "ver todos" abre a biblioteca só com os resultados
+//   [ input ]
+//   [ blocos recomendados / resultados ]  [ autocompletar ]
+//
+// • A barra de blocos fica SEMPRE visível embaixo do input.
+//   - input vazio ... recomendados (sorteio da página ou do estado clicado no mapa)
+//   - com texto ..... resultados; 1 de cada tipo, ou todos se for só um tipo ("video")
+// • O autocompletar só aparece enquanto se digita e há o que sugerir. Quando aparece,
+//   a barra de blocos encolhe para a esquerda (como a lista do navegador:
+//   só texto, setas ↑ ↓ para escolher, Enter confirma, Esc fecha).
+// • Clique em bloco: nos recomendados abre o visualizador; nos resultados leva à
+//   biblioteca (com o bloco realçado).
+// depende de: biblioteca.js, comum.js e recomendados.js (window.BP)
 // ============================================================
 (() => {
     const input = document.getElementById('busca');
-    const painel = document.getElementById('busca-painel');
     const blocos = document.getElementById('busca-blocos');
     const sugestoes = document.getElementById('busca-sugestoes');
-    const { icone, capaHTML, esc, ROTULOS, FOCO } = window.BP;
+    const { esc, norm, quadrado, ORDEM_TIPOS, ROTULOS, FOCO } = window.BP;
 
-    // ---------- texto ----------
-    const norm = (t) =>
-        String(t).normalize('NFD').replace(/[\u0300-\u036f]/g, '').toLowerCase().trim();
-
-    const ORDEM_TIPOS = ['video', 'imagem', 'foto', 'audio'];
+    // ---------- busca ----------
     const ALIAS_TIPO = {
         video: ['video', 'videos'],
         imagem: ['imagem', 'imagens'],
@@ -30,7 +30,6 @@
 
     const tipoExato = (q) => ORDEM_TIPOS.find((t) => ALIAS_TIPO[t].includes(q)) || null;
 
-    // ---------- busca ----------
     function pontuar(item, q) {
         const titulo = norm(item.titulo);
         const regiao = norm(item.regiao);
@@ -49,153 +48,204 @@
 
     function buscar(texto) {
         const q = norm(texto);
-        if (!q) return { modo: 'recomendados', itens: conteudos };
+        if (!q) return { modo: 'recomendados', itens: conteudos, mostrados: window.BP.recomendados.itens() };
 
         const tipo = tipoExato(q);
-        if (tipo) return { modo: 'tipo', itens: conteudos.filter((i) => i.tipo === tipo) };
+        if (tipo) {
+            const itens = conteudos.filter((i) => i.tipo === tipo);
+            return { modo: 'tipo', itens, mostrados: itens };
+        }
 
         const itens = conteudos
             .map((item) => ({ item, pontos: pontuar(item, q) }))
             .filter((x) => x.pontos > 0)
             .sort((a, b) => b.pontos - a.pontos)
             .map((x) => x.item);
-        return { modo: 'geral', itens };
+
+        // 1 de cada tipo, o mais relevante primeiro
+        const mostrados = ORDEM_TIPOS.map((t) => itens.find((i) => i.tipo === t)).filter(Boolean);
+        return { modo: 'geral', itens, mostrados };
     }
 
-    // 1 de cada tipo, o mais relevante primeiro
-    const umPorTipo = (itens) =>
-        ORDEM_TIPOS.map((t) => itens.find((i) => i.tipo === t)).filter(Boolean);
-
-    // ---------- sugestões escritas ----------
-    const REGIOES = Object.keys(CORES_REGIAO);
-    const CATEGORIAS = [...new Set(conteudos.map((c) => c.categoria))];
+    // ---------- autocompletar ----------
     const VOCABULARIO = [
-        ...ORDEM_TIPOS.map((t) => ({ texto: ROTULOS[t], especie: 'tipo' })),
-        ...REGIOES.map((r) => ({ texto: r, especie: 'região' })),
-        ...CATEGORIAS.map((c) => ({ texto: c, especie: 'categoria' })),
-        ...conteudos.map((i) => ({ texto: i.titulo, especie: 'título' }))
+        ...ORDEM_TIPOS.map((t) => ROTULOS[t]),
+        ...Object.keys(CORES_REGIAO),
+        ...new Set(conteudos.map((c) => c.categoria)),
+        ...conteudos.map((i) => i.titulo)
     ];
 
     function sugerir(texto) {
         const q = norm(texto);
-        if (!q) return VOCABULARIO.filter((v) => v.especie !== 'título');
+        if (!q) return [];
         return VOCABULARIO
-            .filter((v) => norm(v.texto).includes(q))
-            .sort((a, b) => Number(!norm(a.texto).startsWith(q)) - Number(!norm(b.texto).startsWith(q)))
+            .filter((v) => norm(v).includes(q) && norm(v) !== q)
+            .sort((a, b) => Number(!norm(a).startsWith(q)) - Number(!norm(b).startsWith(q)))
             .slice(0, 8);
     }
 
-    // ---------- desenho ----------
-    const quadrado = (item) => `
-        <button type="button" data-id="${esc(item.id)}" title="${esc(item.titulo)}"
-            class="relative aspect-square rounded-xl overflow-hidden bg-stone-200 cursor-pointer ${FOCO}">
-            ${capaHTML(item, true)}
-            <span class="absolute top-1.5 left-1.5 grid place-items-center p-1 rounded-full bg-black/70 text-white" title="${ROTULOS[item.tipo]}">${icone(item.tipo, 'size-3.5')}</span>
-            <span class="absolute inset-x-0 bottom-0 px-1.5 pt-5 pb-1 bg-linear-to-t from-black/75 to-transparent text-white text-xs font-semibold text-left truncate">${esc(item.titulo)}</span>
-        </button>`;
+    // destaca a parte digitada
+    function realcar(termo, texto) {
+        const q = norm(texto);
+        const i = norm(termo).indexOf(q);
+        if (i < 0 || norm(termo).length !== termo.length) return esc(termo);
+        return `${esc(termo.slice(0, i))}<strong>${esc(termo.slice(i, i + q.length))}</strong>${esc(termo.slice(i + q.length))}`;
+    }
 
+    // ---------- estado ----------
     let atual = { modo: 'recomendados', itens: [], texto: '' };
+    let lista = [];            // sugestões visíveis
+    let ativa = -1;            // sugestão destacada pelas setas
+    let aberto = true;         // o autocompletar pode aparecer (Esc / clicar fora fecham)
 
-    function atualizar() {
+    // ---------- desenho ----------
+    const acao = (atributo, texto) =>
+        `<button type="button" ${atributo} class="underline cursor-pointer text-stone-700 hover:text-black ${FOCO}">${texto}</button>`;
+
+    function desenharBlocos() {
         const texto = input.value;
         const r = buscar(texto);
-        atual = { ...r, texto };
+        atual = { modo: r.modo, itens: r.itens, texto };
 
-        const mostrados = r.modo === 'tipo' ? r.itens : umPorTipo(r.itens);
-        const rotulo = r.modo === 'recomendados' ? 'Recomendados' : 'Resultados';
+        const rec = r.modo === 'recomendados';
+        const rotulo = rec ? window.BP.recomendados.rotulo()
+            : r.modo === 'tipo' ? `Todos: ${ROTULOS[r.itens[0].tipo]}`
+            : 'Resultados';
 
-        let rodape = '';
-        if (r.modo === 'recomendados') {
-            rodape = 'Ver toda a biblioteca';
-        } else if (r.itens.length > mostrados.length) {
-            rodape = `Ver todos os ${r.itens.length} resultados`;
+        const acoes = [];
+        if (rec) {
+            if (window.BP.recomendados.temEstado()) acoes.push(acao('data-limpar', 'Limpar seleção'));
+            acoes.push(acao('data-ver-todos', 'Ver toda a biblioteca'));
+        } else if (r.itens.length > r.mostrados.length) {
+            acoes.push(acao('data-ver-todos', `Ver todos os ${r.itens.length} resultados`));
         }
 
-        const corpo = mostrados.length
-            ? `<div class="grid grid-cols-4 gap-2 max-h-72 overflow-y-auto">${mostrados.map(quadrado).join('')}</div>`
+        const corpo = r.mostrados.length
+            ? `<div class="flex gap-2 overflow-x-auto">${r.mostrados.map((i) => quadrado(i, { regiao: rec, tamanho: 'h-24 min-w-24 max-w-40 flex-1' })).join('')}</div>`
             : `<p class="py-8 text-center text-sm text-stone-600">Nada encontrado para “${esc(texto.trim())}”.</p>`;
 
         blocos.innerHTML = `
-            <p class="mb-2 text-xs text-stone-500">${rotulo}</p>
-            ${corpo}
-            ${rodape ? `<button type="button" data-ver-todos class="mt-2 w-full rounded-lg py-1.5 text-sm font-semibold hover:bg-stone-100 cursor-pointer ${FOCO}">${rodape}</button>` : ''}`;
-
-        const lista = sugerir(texto);
-        sugestoes.innerHTML = `
-            <p class="mb-1 text-xs text-stone-500">Sugestões</p>
-            <div class="max-h-72 overflow-y-auto">
-                ${lista.length ? lista.map((v) => `
-                    <button type="button" data-termo="${esc(v.texto)}"
-                        class="flex w-full items-center justify-between gap-2 rounded-lg px-2 py-1.5 text-left hover:bg-stone-100 cursor-pointer ${FOCO}">
-                        <span class="truncate">${esc(v.texto)}</span>
-                        <span class="shrink-0 text-xs text-stone-500">${v.especie}</span>
-                    </button>`).join('') : '<p class="px-2 py-3 text-sm text-stone-600">Sem sugestões.</p>'}
-            </div>`;
+            <div class="mb-1.5 flex items-baseline justify-between gap-3 text-xs">
+                <p class="truncate text-stone-500">${esc(rotulo)}</p>
+                <div class="flex shrink-0 gap-3">${acoes.join('')}</div>
+            </div>
+            ${corpo}`;
     }
 
-    // ---------- abrir / fechar ----------
-    const estaAberto = () => !painel.classList.contains('hidden');
+    function desenharSugestoes() {
+        lista = aberto ? sugerir(input.value) : [];
+        if (ativa >= lista.length) ativa = -1;
 
-    function abrir() {
-        atualizar();
-        painel.classList.remove('hidden');
-        painel.classList.add('flex');
+        const visivel = lista.length > 0;
+        sugestoes.classList.toggle('hidden', !visivel);
+        input.setAttribute('aria-expanded', visivel);
+        if (ativa >= 0) input.setAttribute('aria-activedescendant', `sugestao-${ativa}`);
+        else input.removeAttribute('aria-activedescendant');
+
+        sugestoes.innerHTML = lista.map((termo, i) => `
+            <div role="option" id="sugestao-${i}" aria-selected="${i === ativa}" data-termo="${esc(termo)}"
+                class="truncate rounded-lg px-2.5 py-1.5 cursor-pointer ${i === ativa ? 'bg-stone-200' : 'hover:bg-stone-100'}">${realcar(termo, input.value)}</div>`).join('');
     }
 
-    function fechar() {
-        painel.classList.add('hidden');
-        painel.classList.remove('flex');
+    function atualizar() {
+        desenharBlocos();
+        desenharSugestoes();
     }
 
-    function verTodos() {
+    // ---------- ações ----------
+    // leva à biblioteca com os resultados (e realça o bloco clicado, se houver)
+    function irParaBiblioteca(destacar) {
         const { modo, itens, texto } = atual;
         if (itens.length === 0) return;
         const titulo = modo === 'recomendados' ? null : `Resultados para “${texto.trim()}”`;
-        fechar();
-        window.BP.abrirBiblioteca(itens, titulo);
+        aberto = false;
+        desenharSugestoes();
+        window.BP.abrirBiblioteca(itens, titulo, destacar);
+    }
+
+    function escolher(termo) {
+        input.value = termo;
+        ativa = -1;
+        aberto = false;      // como no navegador: escolheu, a lista fecha
+        atualizar();
+        input.focus();
     }
 
     // ---------- eventos ----------
-    input.addEventListener('focus', abrir);
-    input.addEventListener('input', abrir);
+    input.setAttribute('role', 'combobox');
+    input.setAttribute('aria-autocomplete', 'list');
+    input.setAttribute('aria-controls', 'busca-sugestoes');
+    input.setAttribute('aria-expanded', 'false');
+
+    input.addEventListener('input', () => {
+        ativa = -1;
+        aberto = true;
+        atualizar();
+    });
+
+    input.addEventListener('focus', () => {
+        aberto = true;
+        desenharSugestoes();
+    });
 
     input.addEventListener('keydown', (e) => {
-        if (e.key === 'Enter') {
+        const visivel = lista.length > 0;
+
+        if (e.key === 'ArrowDown' && visivel) {
             e.preventDefault();
-            verTodos();
+            ativa = (ativa + 1) % lista.length;
+            desenharSugestoes();
+        } else if (e.key === 'ArrowUp' && visivel) {
+            e.preventDefault();
+            ativa = ativa <= 0 ? lista.length - 1 : ativa - 1;
+            desenharSugestoes();
+        } else if (e.key === 'Enter') {
+            e.preventDefault();
+            if (visivel && ativa >= 0) escolher(lista[ativa]);
+            else irParaBiblioteca();
+        } else if (e.key === 'Escape' && visivel) {
+            e.stopPropagation();   // fecha só a lista (não o modal por baixo)
+            aberto = false;
+            desenharSugestoes();
         }
     });
 
-    // Esc fecha só a busca (não chega ao modal por baixo)
-    [input, painel].forEach((el) => el.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape' && estaAberto()) {
-            e.stopPropagation();
-            fechar();
-            input.focus();
-        }
-    }));
+    // escolher com o mouse (mousedown não tira o foco do input)
+    sugestoes.addEventListener('mousedown', (e) => e.preventDefault());
+    sugestoes.addEventListener('click', (e) => {
+        const opcao = e.target.closest('[data-termo]');
+        if (opcao) escolher(opcao.dataset.termo);
+    });
 
+    // clicar fora fecha só o autocompletar; a barra de blocos continua
     document.addEventListener('click', (e) => {
-        if (e.target !== input && !painel.contains(e.target)) fechar();
+        const dentro = e.composedPath().includes(sugestoes) || e.target === input;
+        if (!dentro && aberto) {
+            aberto = false;
+            desenharSugestoes();
+        }
     });
 
-    painel.addEventListener('click', (e) => {
-        if (e.target.closest('[data-ver-todos]')) return verTodos();
-
-        const sugestao = e.target.closest('[data-termo]');
-        if (sugestao) {
-            input.value = sugestao.dataset.termo;
-            atualizar();
-            input.focus();
-            return;
-        }
+    // blocos e ações da barra
+    blocos.addEventListener('click', (e) => {
+        if (e.target.closest('[data-limpar]')) return window.BP.recomendados.limpar();
+        if (e.target.closest('[data-ver-todos]')) return irParaBiblioteca();
 
         const bloco = e.target.closest('[data-id]');
-        if (bloco) {
-            const item = conteudos.find((c) => c.id === bloco.dataset.id);
-            fechar();
-            // gancho para o próximo passo (abrir o conteúdo em si)
-            document.dispatchEvent(new CustomEvent('conteudo:abrir', { detail: item }));
+        if (!bloco) return;
+        if (atual.modo === 'recomendados') {
+            document.dispatchEvent(new CustomEvent('conteudo:abrir', { detail: window.BP.achar(bloco.dataset.id) }));
+        } else {
+            irParaBiblioteca(bloco.dataset.id);
         }
     });
+
+    // o mapa mudou os recomendados: limpa o texto para a barra mostrá-los
+    document.addEventListener('recomendados:mudou', (e) => {
+        if (e.detail.origem === 'mapa') input.value = '';
+        ativa = -1;
+        atualizar();
+    });
+
+    atualizar();
 })();

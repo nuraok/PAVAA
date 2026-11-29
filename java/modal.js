@@ -1,82 +1,25 @@
 // ============================================================
 // modal.js — modal de Biblioteca (mosaico) e Salvos (grade)
-// depende de: biblioteca.js (conteudos, CORES_REGIAO)
-// Estilo: só classes do Tailwind (cores customizadas em src/input.css)
+// depende de: biblioteca.js e comum.js (window.BP)
+// Estilo: só classes do Tailwind
+//
+// Cliques nos cards disparam o evento "conteudo:abrir" (visualizador.js).
 // ============================================================
 (() => {
-    const CHAVE_SALVOS = 'brasilplural:salvos';
+    const { icone, capaHTML, esc, ROTULOS, FOCO, salvos, achar } = window.BP;
 
     const overlay = document.getElementById('modal-overlay');
     const titulo = document.getElementById('modal-titulo');
     const corpo = document.getElementById('modal-corpo');
     const btnFechar = document.getElementById('modal-fechar');
 
-    // ---------- ícones ----------
-    const svg = (conteudo, tamanho = 'size-[1.1em]') =>
-        `<svg viewBox="0 0 24 24" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="${tamanho}">${conteudo}</svg>`;
-
-    const DESENHOS = {
-        foto: '<path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/>',
-        imagem: '<rect x="3" y="4" width="18" height="16" rx="2"/><circle cx="9" cy="10" r="1.8"/><path d="M21 16l-5-5-8 9"/>',
-        video: '<rect x="3" y="5" width="18" height="14" rx="2"/><path d="M10 9.5v5l4.5-2.5z"/>',
-        audio: '<path d="M9 18V6l10-2v12"/><circle cx="7" cy="18" r="2.2"/><circle cx="17" cy="16" r="2.2"/>',
-        salvar: '<path d="M6 3h12v18l-6-4-6 4z"/>',
-        fechar: '<path d="M6 6l12 12M18 6L6 18"/>'
-    };
-
-    const icone = (nome, tamanho) => svg(DESENHOS[nome], tamanho);
-
-    const ROTULOS = { foto: 'Foto', imagem: 'Imagem', video: 'Vídeo', audio: 'Áudio' };
-
-    // ---------- salvos (guardados no navegador) ----------
-    function lerSalvos() {
-        try {
-            const v = JSON.parse(localStorage.getItem(CHAVE_SALVOS));
-            return Array.isArray(v) ? v : [];
-        } catch (e) {
-            return [];
-        }
-    }
-
-    function gravarSalvos() {
-        try {
-            localStorage.setItem(CHAVE_SALVOS, JSON.stringify([...salvos]));
-        } catch (e) {
-            // sem armazenamento: continua funcionando só durante a visita
-        }
-    }
-
-    const salvos = new Set(lerSalvos());
-
-    // ---------- helpers ----------
-    const esc = (texto) =>
-        String(texto).replace(/[&<>"']/g, (c) =>
-            ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
-
-    const achar = (id) => conteudos.find((c) => c.id === id);
-
-    // capa real, ou a cor da região enquanto não há foto
-    function capaHTML(item, quadrada) {
-        if (item.midia && item.midia.capa) {
-            const cls = quadrada ? 'absolute inset-0 size-full object-cover' : 'block w-full h-auto';
-            return `<img class="${cls}" src="${esc(item.midia.capa)}" alt="${esc(item.titulo)}" loading="lazy">`;
-        }
-        const cor = CORES_REGIAO[item.regiao] || '#888';
-        if (quadrada) {
-            return `<div class="absolute inset-0 grid place-items-center text-black/30" style="background:${cor}">${icone(item.tipo, 'size-14')}</div>`;
-        }
-        // a proporção vem dos dados (valor dinâmico), por isso fica inline
-        return `<div class="w-full grid place-items-center text-black/30" style="background:${cor};aspect-ratio:${item.proporcao || '1/1'}">${icone(item.tipo, 'size-14')}</div>`;
-    }
-
-    const FOCO = 'focus-visible:outline-3 focus-visible:outline-yellow-400 focus-visible:outline-offset-2';
-
+    // ---------- peças dos cards ----------
     const classeSalvar = (ativo) =>
         `absolute top-2 right-2 size-9 grid place-items-center rounded-full cursor-pointer ${FOCO} ` +
         (ativo ? 'bg-yellow-400 text-black [&_svg]:fill-current' : 'bg-black/70 text-white hover:bg-black');
 
     const botaoSalvar = (id) => {
-        const ativo = salvos.has(id);
+        const ativo = salvos.tem(id);
         return `<button type="button" class="${classeSalvar(ativo)}" data-salvar="${esc(id)}"
             aria-pressed="${ativo}" aria-label="${ativo ? 'Remover dos salvos' : 'Salvar'}">${icone('salvar')}</button>`;
     };
@@ -87,15 +30,16 @@
     const seloIcone = (item) =>
         `<span class="absolute top-2.5 left-2.5 grid place-items-center p-1.5 rounded-full bg-black/70 text-white" title="${ROTULOS[item.tipo]}">${icone(item.tipo, 'size-[1.2em]')}</span>`;
 
+    const vazio = (texto) =>
+        `<p class="max-w-[36ch] mx-auto mt-[12vh] text-center text-lg leading-normal">${texto}</p>`;
+
+    // ---------- telas ----------
     // lista mostrada na biblioteca (todos, ou só os resultados de uma busca)
     let itensTela = conteudos;
     let tituloTela = null;
 
-    // ---------- telas ----------
     function telaBiblioteca() {
-        if (itensTela.length === 0) {
-            return `<p class="max-w-[36ch] mx-auto mt-[12vh] text-center text-lg leading-normal">Nenhum conteúdo encontrado.</p>`;
-        }
+        if (itensTela.length === 0) return vazio('Nenhum conteúdo encontrado.');
         const cards = itensTela.map((item) => `
             <article class="break-inside-avoid mb-4 bg-white text-stone-900 rounded-2xl overflow-hidden cursor-pointer" data-id="${esc(item.id)}">
                 <div class="relative">
@@ -112,9 +56,9 @@
     }
 
     function telaSalvos() {
-        const itens = conteudos.filter((c) => salvos.has(c.id));
+        const itens = conteudos.filter((c) => salvos.tem(c.id));
         if (itens.length === 0) {
-            return `<p class="max-w-[36ch] mx-auto mt-[12vh] text-center text-lg leading-normal">Você ainda não salvou nada. Abra a biblioteca e toque no marcador de um conteúdo para guardá-lo aqui.</p>`;
+            return vazio('Você ainda não salvou nada. Abra a biblioteca e toque no marcador de um conteúdo para guardá-lo aqui.');
         }
         const quadrados = itens.map((item) => `
             <article class="relative aspect-square rounded-2xl overflow-hidden bg-white cursor-pointer" data-id="${esc(item.id)}" title="${esc(item.titulo)}">
@@ -143,6 +87,14 @@
         corpo.innerHTML = tela.desenhar();
     }
 
+    // realça um item da lista (ao vir de um bloco da busca)
+    function destacarItem(id) {
+        const alvo = corpo.querySelector(`[data-id="${CSS.escape(id)}"]`);
+        if (!alvo) return;
+        alvo.scrollIntoView({ block: 'center' });
+        alvo.classList.add('ring-4', 'ring-yellow-400');
+    }
+
     function abrir(nome, opcoes = {}) {
         if (!TELAS[nome]) return;
         itensTela = opcoes.itens || conteudos;
@@ -154,6 +106,7 @@
         overlay.classList.remove('hidden');
         overlay.classList.add('flex');
         btnFechar.focus();
+        if (opcoes.destacar) destacarItem(opcoes.destacar);
     }
 
     function fechar() {
@@ -194,33 +147,36 @@
     corpo.addEventListener('click', (e) => {
         const botao = e.target.closest('[data-salvar]');
         if (botao) {
-            const id = botao.dataset.salvar;
-            if (salvos.has(id)) salvos.delete(id); else salvos.add(id);
-            gravarSalvos();
-
-            if (telaAtual === 'salvos') {
-                desenhar(); // o item some da grade
-            } else {
-                const ativo = salvos.has(id);
-                botao.className = classeSalvar(ativo);
-                botao.setAttribute('aria-pressed', ativo);
-                botao.setAttribute('aria-label', ativo ? 'Remover dos salvos' : 'Salvar');
-            }
+            salvos.alternar(botao.dataset.salvar);
             return;
         }
 
         const cartao = e.target.closest('[data-id]');
         if (cartao) {
-            // gancho para o próximo passo (abrir o conteúdo em si)
             document.dispatchEvent(new CustomEvent('conteudo:abrir', {
                 detail: achar(cartao.dataset.id)
             }));
         }
     });
 
-    // usado pela busca do header (busca.js)
-    window.BP = {
-        icone, capaHTML, esc, ROTULOS, FOCO,
-        abrirBiblioteca: (itens, titulo) => abrir('biblioteca', { itens, titulo })
-    };
+    // quando algo é salvo/removido (aqui ou no visualizador), atualiza a tela
+    document.addEventListener('salvos:mudou', (e) => {
+        if (!estaAberto()) return;
+        if (telaAtual === 'salvos') {
+            const rolagem = corpo.scrollTop;
+            desenhar();                      // o item some da grade
+            corpo.scrollTop = rolagem;
+            return;
+        }
+        const ativo = e.detail.ativo;
+        corpo.querySelectorAll(`[data-salvar="${CSS.escape(e.detail.id)}"]`).forEach((botao) => {
+            botao.className = classeSalvar(ativo);
+            botao.setAttribute('aria-pressed', ativo);
+            botao.setAttribute('aria-label', ativo ? 'Remover dos salvos' : 'Salvar');
+        });
+    });
+
+    // usado pela busca (busca.js)
+    window.BP.abrirBiblioteca = (itens, titulo, destacar) =>
+        abrir('biblioteca', { itens, titulo, destacar });
 })();
