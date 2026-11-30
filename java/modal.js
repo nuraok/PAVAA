@@ -149,7 +149,7 @@
         corpo.scrollTop = 0;
         overlay.classList.remove('hidden');
         overlay.classList.add('flex');
-        btnFechar.focus();
+        corpo.focus({ preventScroll: true });      // o espaço só rola a lista (não aperta o X)
         if (opcoes.destacar) destacarItem(opcoes.destacar);
         avisar(true, nome);
     }

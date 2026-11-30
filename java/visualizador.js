@@ -21,7 +21,8 @@
     // ---------- estrutura ----------
     const raiz = document.createElement('div');
     raiz.id = 'visualizador';
-    raiz.className = 'hidden fixed inset-0 z-30 bg-black/85';
+    raiz.className = 'hidden fixed inset-0 z-30 bg-black/85 focus:outline-none';
+    raiz.setAttribute('tabindex', '-1');       // recebe o foco ao abrir (o espaço não aperta o X)
     raiz.setAttribute('role', 'dialog');
     raiz.setAttribute('aria-modal', 'true');
     raiz.setAttribute('aria-labelledby', 'visualizador-titulo');
@@ -137,7 +138,7 @@
         lista = indice >= 0 && contexto.length > 1 ? contexto : null;
         desenhar();
         raiz.classList.remove('hidden');
-        btnFechar.focus();
+        raiz.focus({ preventScroll: true });
     }
 
     // passa para o conteúdo anterior (-1) ou próximo (+1) da lista

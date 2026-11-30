@@ -93,7 +93,7 @@
         }
 
         const corpo = r.mostrados.length
-            ? `<div class="flex gap-2 overflow-x-auto">${r.mostrados.map((i) => quadrado(i, { regiao: rec, tamanho: 'h-24 min-w-24 max-w-40 flex-1' })).join('')}</div>`
+            ? `<div class="flex gap-2 overflow-x-auto">${r.mostrados.map((i) => quadrado(i, { regiao: rec, tamanho: 'h-28 min-w-24 max-w-32 flex-1' })).join('')}</div>`
             : `<p class="py-8 text-center text-sm text-stone-600">Nada encontrado para “${esc(texto.trim())}”.</p>`;
 
         blocos.innerHTML = `
@@ -113,7 +113,7 @@
 
         // no modal só o autocompletar aparece, sozinho, na largura do input
         blocos.classList.toggle('hidden', emModal);
-        area.classList.toggle('h-35', !emModal);
+        area.classList.toggle('h-40', !emModal);
         area.classList.toggle('hidden', emModal && !visivel);
         sugestoes.classList.toggle('w-full', emModal);
         sugestoes.classList.toggle('max-h-72', emModal);

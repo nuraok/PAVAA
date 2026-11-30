@@ -48,8 +48,17 @@ sumario.addEventListener('wheel', (event) => {
 // Evento corrigido para navegar ao link
 document.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' || event.key === ' ') {
-        // Evita ativar o Enter se o usuário estiver digitando na barra de pesquisa
-        if (document.activeElement.tagName === 'INPUT') return;
+        // Com a biblioteca, os salvos ou o visualizador abertos, Enter/espaço não mexem no sumário
+        const modal = document.getElementById('modal-overlay');
+        const visualizador = document.getElementById('visualizador');
+        if (modal && !modal.classList.contains('hidden')) return;
+        if (visualizador && !visualizador.classList.contains('hidden')) return;
+
+        // Quem está num campo ou botão já tem o próprio comportamento (ex.: digitando na busca)
+        const foco = document.activeElement;
+        if (foco && foco.closest('input, textarea, select, button, [contenteditable="true"]')) return;
+        // num link, o Enter já o abre sozinho (o espaço não), então só o Enter é ignorado
+        if (event.key === 'Enter' && foco && foco.closest('a')) return;
 
         const itemSelecionado = itensArray[selecao];
         const link = itemSelecionado.querySelector('a');
