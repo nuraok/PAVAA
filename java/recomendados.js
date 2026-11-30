@@ -72,7 +72,7 @@
 
     function sortear(origem) {
         itens = escolher(ufAtual);
-        document.dispatchEvent(new CustomEvent('recomendados:mudou', { detail: { origem } }));
+        document.dispatchEvent(new CustomEvent('recomendados:mudou', { detail: { origem, uf: ufAtual } }));
     }
 
     function selecionar(uf) {
@@ -86,6 +86,16 @@
         const caminho = e.target.closest('path.sm_state');
         const uf = caminho && ufDoCaminho(caminho);
         if (uf && estadosBrasil[uf]) selecionar(uf);
+    });
+
+    // barra de recomendados minimizada: o mapa sobe e aproveita o espaço (evento "barra:mudou", busca.js)
+    document.addEventListener('barra:mudou', (e) => {
+        const minimizada = e.detail.minimizada;
+        const tela = document.getElementById('primeira-tela');
+        tela.classList.toggle('pt-40', !minimizada);
+        tela.classList.toggle('pt-14', minimizada);
+        mapa.classList.toggle('h-[calc(100dvh-16rem)]', !minimizada);
+        mapa.classList.toggle('h-[calc(100dvh-9.5rem)]', minimizada);
     });
 
     window.BP.recomendados = {

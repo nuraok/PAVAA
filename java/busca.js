@@ -12,6 +12,8 @@
 //   só texto, setas ↑ ↓ para escolher, Enter confirma, Esc fecha).
 // • Clique em bloco: nos recomendados abre o visualizador; nos resultados leva à
 //   biblioteca (com o bloco realçado).
+// • O botão embaixo da barra a minimiza (fica só a linha do título e das ações) e o mapa
+//   sobe para aproveitar o espaço; a escolha fica salva. Evento "barra:mudou".
 // • Com a biblioteca ou os salvos abertos, a barra de blocos some: o input passa a
 //   filtrar a lista do modal ao vivo (evento "busca:mudou") e só o autocompletar aparece.
 // depende de: biblioteca.js, comum.js e recomendados.js (window.BP)
@@ -19,9 +21,12 @@
 (() => {
     const input = document.getElementById('busca');
     const area = document.getElementById('busca-area');
+    const caixa = document.getElementById('busca-blocos-caixa');
     const blocos = document.getElementById('busca-blocos');
+    const btnMin = document.getElementById('busca-minimizar');
+    const setaMin = document.getElementById('busca-min-seta');
     const sugestoes = document.getElementById('busca-sugestoes');
-    const { esc, norm, quadrado, ORDEM_TIPOS, ROTULOS, FOCO, pesquisar, tipoExato } = window.BP;
+    const { esc, norm, quadrado, icone, ORDEM_TIPOS, ROTULOS, FOCO, pesquisar, tipoExato } = window.BP;
 
     // ---------- busca ----------
     function buscar(texto) {
@@ -67,6 +72,9 @@
     let ativa = -1;            // sugestão destacada pelas setas
     let aberto = true;         // o autocompletar pode aparecer (Esc / clicar fora fecham)
     let emModal = false;       // biblioteca / salvos abertos: o input filtra o modal
+    let minimizado = false;    // barra recolhida (só a linha do título)
+    const CHAVE_MIN = 'brasilplural:barra-minimizada';
+    try { minimizado = localStorage.getItem(CHAVE_MIN) === '1'; } catch (e) { /* vale só nesta visita */ }
     const placeholderOriginal = input.placeholder;
 
     // ---------- desenho ----------
@@ -96,12 +104,14 @@
             ? `<div class="flex gap-2 overflow-x-auto">${r.mostrados.map((i) => quadrado(i, { regiao: rec, tamanho: 'h-28 min-w-24 max-w-32 flex-1' })).join('')}</div>`
             : `<p class="py-8 text-center text-sm text-stone-600">Nada encontrado para “${esc(texto.trim())}”.</p>`;
 
+        // minimizada: sobra só a linha de cima (e, sem resultados, ela mesma avisa)
+        const titulo = minimizado && !r.mostrados.length ? `Nada encontrado para “${texto.trim()}”` : rotulo;
         blocos.innerHTML = `
-            <div class="mb-1.5 flex items-baseline justify-between gap-3 text-xs">
-                <p class="truncate text-stone-500">${esc(rotulo)}</p>
+            <div class="${minimizado ? '' : 'mb-1.5'} flex items-baseline justify-between gap-3 text-xs">
+                <p class="truncate text-stone-500">${esc(titulo)}</p>
                 <div class="flex shrink-0 gap-3">${acoes.join('')}</div>
             </div>
-            ${corpo}`;
+            ${minimizado ? '' : corpo}`;
     }
 
     function desenharSugestoes() {
@@ -112,11 +122,14 @@
         sugestoes.classList.toggle('hidden', !visivel);
 
         // no modal só o autocompletar aparece, sozinho, na largura do input
-        blocos.classList.toggle('hidden', emModal);
-        area.classList.toggle('h-40', !emModal);
+        caixa.classList.toggle('hidden', emModal);
+        const alto = !emModal && !minimizado;              // altura fixa só com os blocos à mostra
+        area.classList.toggle('h-40', alto);
+        area.classList.toggle('items-start', !alto);
         area.classList.toggle('hidden', emModal && !visivel);
         sugestoes.classList.toggle('w-full', emModal);
         sugestoes.classList.toggle('max-h-72', emModal);
+        sugestoes.classList.toggle('max-h-40', !emModal && minimizado);
         sugestoes.classList.toggle('w-[38%]', !emModal);
         input.setAttribute('aria-expanded', visivel);
         if (ativa >= 0) input.setAttribute('aria-activedescendant', `sugestao-${ativa}`);
@@ -130,6 +143,19 @@
     function atualizar() {
         desenharBlocos();
         desenharSugestoes();
+    }
+
+    // ---------- minimizar / mostrar ----------
+    function minimizar(sim, guardar = true) {
+        minimizado = sim;
+        setaMin.classList.toggle('rotate-180', !sim);          // seta para cima = mostrar; para baixo = ocultar
+        btnMin.setAttribute('aria-expanded', !sim);
+        btnMin.setAttribute('aria-label', sim ? 'Mostrar recomendados' : 'Ocultar recomendados');
+        if (guardar) {
+            try { localStorage.setItem(CHAVE_MIN, sim ? '1' : '0'); } catch (e) { /* idem */ }
+        }
+        atualizar();
+        document.dispatchEvent(new CustomEvent('barra:mudou', { detail: { minimizada: sim } }));
     }
 
     // ---------- ações ----------
@@ -211,6 +237,9 @@
         }
     });
 
+    setaMin.innerHTML = icone('seta', 'size-4');
+    btnMin.addEventListener('click', () => minimizar(!minimizado));
+
     // blocos e ações da barra
     blocos.addEventListener('click', (e) => {
         if (e.target.closest('[data-limpar]')) return window.BP.recomendados.limpar();
@@ -247,5 +276,5 @@
     // o modal lê o texto atual ao abrir
     window.BP.textoBusca = () => input.value;
 
-    atualizar();
+    minimizar(minimizado, false);      // desenha pela primeira vez já no estado guardado
 })();
