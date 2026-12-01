@@ -1,6 +1,6 @@
 // ============================================================
 // secoes.js — desenha as seções do container: Notícias e Sites
-// depende de: noticias.js (NOTICIAS), sites.js (SITES), biblioteca.js (CORES_REGIAO), comum.js
+// depende de: noticias.js (NOTICIAS), sites.js (SITES), mapa.js (CORES_REGIAO), comum.js
 //
 //  • Notícias: a cada visita sorteia algumas da lista (QUANTIDADE_NOTICIAS).
 //  • Sites: carrossel de um site por vez, em loop: troca sozinho, com setas, pontinhos e

@@ -53,7 +53,7 @@
 
     const placeholder = (item, proporcao) => `
         <div class="grid place-items-center w-[min(36rem,100%)] ${proporcao} rounded-3xl text-black/30 shadow-2xl"
-            style="background:${CORES_REGIAO[item.regiao] || '#888'}">${icone(item.tipo, 'size-24')}</div>`;
+            style="background:${window.BP.corDe(item)}">${icone(item.tipo, 'size-24')}</div>`;
 
     function conteudoHTML(item) {
         const m = item.midia || {};
@@ -95,8 +95,8 @@
         return `
             <span class="inline-flex items-center gap-1.5 rounded-full bg-stone-900 px-2.5 py-1 text-xs text-white">${icone(item.tipo)}${ROTULOS[item.tipo]}</span>
             <h2 id="visualizador-titulo" class="mt-3 text-2xl font-bold">${esc(item.titulo)}</h2>
-            <p class="mt-1 text-sm text-stone-600">${esc(item.regiao)}${estado ? ` — ${esc(estado.nome)}` : ''}</p>
-            <p class="text-sm text-stone-600">${esc(item.categoria)}</p>
+            <p class="mt-1 text-sm text-stone-600">${esc(window.BP.regiaoDe(item))}${estado ? ` — ${esc(estado.nome)}` : ''}</p>
+            <p class="text-sm text-stone-600">${esc(item.categorias.join(' · '))}</p>
             <p class="mt-4 leading-relaxed">${esc(item.descricao)}</p>
             <button type="button" data-salvar-visualizador aria-pressed="${salvo}"
                 class="mt-6 flex w-full items-center justify-center gap-2 rounded-xl py-2.5 font-semibold cursor-pointer ${FOCO} ${salvo ? 'bg-yellow-400 text-black [&_svg]:fill-current' : 'bg-stone-900 text-white hover:bg-black'}">

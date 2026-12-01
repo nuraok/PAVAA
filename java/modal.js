@@ -3,6 +3,8 @@
 // depende de: biblioteca.js e comum.js (window.BP)
 // Estilo: só classes do Tailwind
 //
+// • A biblioteca aparece numa ordem aleatória, sorteada a cada vez que é aberta (os filtros e a
+//   busca não embaralham de novo, e as setas do visualizador seguem a mesma ordem).
 // • A barra de busca do header filtra a lista aqui dentro, ao vivo
 //   (evento "busca:mudou", vindo de busca.js).
 // • No topo, dois filtros pequenos: tipo e categoria.
@@ -12,7 +14,7 @@
 //   player e pela busca.
 // ============================================================
 (() => {
-    const { icone, capaHTML, esc, ROTULOS, FOCO, salvos, achar, ORDEM_TIPOS, pesquisar } = window.BP;
+    const { icone, capaHTML, esc, ROTULOS, FOCO, salvos, achar, ORDEM_TIPOS, pesquisar, CATEGORIAS, regiaoDe } = window.BP;
 
     const overlay = document.getElementById('modal-overlay');
     const titulo = document.getElementById('modal-titulo');
@@ -22,8 +24,6 @@
     const btnFechar = document.getElementById('modal-fechar');
 
     // ---------- filtros: tipo e categoria ----------
-    const CATEGORIAS = [...new Set(conteudos.map((c) => c.categoria))];
-
     // fundo sólido para a lista de opções do navegador ficar legível
     const seletor = (id, nome, todos, opcoes) => `
         <select id="${id}" aria-label="${nome}"
@@ -59,6 +59,18 @@
     const vazio = (texto) =>
         `<p class="max-w-[36ch] mx-auto mt-[12vh] text-center text-lg leading-normal">${texto}</p>`;
 
+    // ---------- ordem aleatória da biblioteca ----------
+    function embaralhar(lista) {
+        const a = [...lista];
+        for (let i = a.length - 1; i > 0; i--) {
+            const j = Math.floor(Math.random() * (i + 1));
+            [a[i], a[j]] = [a[j], a[i]];
+        }
+        return a;
+    }
+
+    let ordemBiblioteca = conteudos;     // sorteada em abrir('biblioteca')
+
     // ---------- telas ----------
     function telaBiblioteca(itens) {
         if (itens.length === 0) return vazio('Nenhum conteúdo encontrado.');
@@ -71,7 +83,7 @@
                 </div>
                 <div class="px-3.5 pt-2.5 pb-3.5">
                     <h3 class="font-bold">${esc(item.titulo)}</h3>
-                    <p class="mt-0.5 text-sm text-stone-600">${esc(item.regiao)} — ${esc(item.categoria)}</p>
+                    <p class="mt-0.5 text-sm text-stone-600">${esc(regiaoDe(item))} — ${esc(item.categorias.join(' · '))}</p>
                 </div>
             </article>`).join('');
         return `<div class="columns-3xs gap-4">${cards}</div>`;
@@ -96,7 +108,7 @@
     const TELAS = {
         biblioteca: {
             nome: 'Biblioteca',
-            lista: () => conteudos,
+            lista: () => ordemBiblioteca,
             desenhar: telaBiblioteca
         },
         salvos: {
@@ -117,7 +129,7 @@
     function itensDaTela() {
         return pesquisar(texto, TELAS[telaAtual].lista()).filter((i) =>
             (!filtroTipo.value || i.tipo === filtroTipo.value) &&
-            (!filtroCategoria.value || i.categoria === filtroCategoria.value));
+            (!filtroCategoria.value || i.categorias.includes(filtroCategoria.value)));
     }
 
     function desenhar() {
@@ -142,6 +154,7 @@
         if (!TELAS[nome]) return;
         if (!estaAberto()) focoAnterior = document.activeElement;
         telaAtual = nome;
+        if (nome === 'biblioteca') ordemBiblioteca = embaralhar(conteudos);   // nova ordem a cada abertura
         texto = window.BP.textoBusca ? window.BP.textoBusca() : '';
         filtroTipo.value = '';
         filtroCategoria.value = '';

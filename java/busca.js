@@ -45,7 +45,8 @@
     const VOCABULARIO = [
         ...ORDEM_TIPOS.map((t) => ROTULOS[t]),
         ...Object.keys(CORES_REGIAO),
-        ...new Set(conteudos.map((c) => c.categoria)),
+        ...(conteudos.some((c) => !c.regiao) ? [window.BP.REGIAO_NACIONAL] : []),
+        ...window.BP.CATEGORIAS,
         ...conteudos.map((i) => i.titulo)
     ];
 

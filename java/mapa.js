@@ -28,3 +28,29 @@ const estadosBrasil = {
     SC: { nome: "Santa Catarina", regiao: "Sul", capital: "Florianópolis" }
 };
 
+
+// ============================================================
+// Cores das regiões — UM lugar só para o site todo
+// ============================================================
+// Mude aqui e vale para o mapa, as capas provisórias, o disco do player, os blocos...
+// (cores de teste por enquanto: são as mesmas do slide)
+const CORES_REGIAO = {
+    "Norte": "#84BA21",
+    "Nordeste": "#29A5E0",
+    "Centro-Oeste": "#F5C800",
+    "Sudeste": "#EB7A0F",
+    "Sul": "#E01B1E"
+};
+
+// conteúdo sem região (Brasil todo)
+const COR_NACIONAL = "#9CA3AF";
+
+// pinta cada estado do mapa com a cor da sua região (chame de novo depois de mudar as cores)
+function pintarMapa() {
+    document.querySelectorAll('#mapa path.sm_state').forEach((caminho) => {
+        const classe = [...caminho.classList].find((c) => /^sm_state_BR[A-Z]{2}$/.test(c));
+        const estado = classe && estadosBrasil[classe.slice(-2)];
+        if (estado && CORES_REGIAO[estado.regiao]) caminho.style.fill = CORES_REGIAO[estado.regiao];
+    });
+}
+pintarMapa();

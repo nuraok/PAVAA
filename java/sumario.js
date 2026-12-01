@@ -48,10 +48,9 @@ sumario.addEventListener('wheel', (event) => {
 // Evento corrigido para navegar ao link
 document.addEventListener('keydown', (event) => {
     if (event.key === 'Enter' || event.key === ' ') {
-        // Com a biblioteca, os salvos ou o visualizador abertos, Enter/espaço não mexem no sumário
-        const modal = document.getElementById('modal-overlay');
+        // Com um conteúdo aberto no visualizador (foto, vídeo ou áudio em destaque), Enter/espaço
+        // não mexem no sumário. Na biblioteca e nos salvos, o sumário continua funcionando.
         const visualizador = document.getElementById('visualizador');
-        if (modal && !modal.classList.contains('hidden')) return;
         if (visualizador && !visualizador.classList.contains('hidden')) return;
 
         // Quem está num campo ou botão já tem o próprio comportamento (ex.: digitando na busca)
@@ -64,6 +63,7 @@ document.addEventListener('keydown', (event) => {
         const link = itemSelecionado.querySelector('a');
 
         if (link) {
+            event.preventDefault(); // o espaço não rola a lista por baixo (biblioteca / salvos)
             link.click(); // Aciona a âncora (#mapa, #noticias, #sites)
         }
     }

@@ -5,12 +5,29 @@
 //   • lista de áudio . itens para tocar de fundo (futuro   -> evento "lista-audio:mudou"
 //                      modal de sons)
 // Os dois ficam no navegador (localStorage) e continuam quando a pessoa volta.
-// depende de: biblioteca.js (conteudos, CORES_REGIAO)
+// depende de: mapa.js (CORES_REGIAO, COR_NACIONAL) e biblioteca.js (conteudos, CAT)
 // ============================================================
 (() => {
     // ---------- constantes ----------
     // (o tipo antigo "imagem" virou "foto": se sobrar algum nos dados, é convertido aqui)
-    conteudos.forEach((c) => { if (c.tipo === 'imagem') c.tipo = 'foto'; });
+    // acerta os dados: "categoria" (texto) vira "categorias" (lista); região e estado vazios viram null
+    conteudos.forEach((c) => {
+        if (c.tipo === 'imagem') c.tipo = 'foto';
+        if (!Array.isArray(c.categorias)) c.categorias = c.categoria ? [c.categoria] : [];
+        c.regiao = c.regiao || null;
+        c.estado = c.estado || null;
+    });
+
+    // conteúdo sem região é "do Brasil todo"
+    const REGIAO_NACIONAL = 'Brasil';
+    const regiaoDe = (item) => item.regiao || REGIAO_NACIONAL;
+    const corDe = (item) => CORES_REGIAO[item.regiao] || COR_NACIONAL;
+
+    // categorias que têm conteúdo, na ordem de CAT (biblioteca.js)
+    const CATEGORIAS = [...new Set([
+        ...(typeof CAT === 'undefined' ? [] : Object.values(CAT)),
+        ...conteudos.flatMap((c) => c.categorias)
+    ])].filter((nome) => conteudos.some((c) => c.categorias.includes(nome)));
 
     const ORDEM_TIPOS = ['video', 'foto', 'audio'];
     const ROTULOS = { foto: 'Foto', video: 'Vídeo', audio: 'Áudio' };
@@ -54,7 +71,7 @@
             const cls = quadrada ? 'absolute inset-0 size-full object-cover' : 'block w-full h-auto';
             return `<img class="${cls}" src="${esc(item.midia.capa)}" alt="${esc(item.titulo)}" loading="lazy">`;
         }
-        const cor = CORES_REGIAO[item.regiao] || '#888';
+        const cor = corDe(item);
         if (quadrada) {
             return `<div class="absolute inset-0 grid place-items-center text-black/30" style="background:${cor}">${icone(item.tipo, 'size-14')}</div>`;
         }
@@ -71,7 +88,7 @@
             <span class="absolute top-1.5 left-1.5 grid place-items-center p-1 rounded-full bg-black/70 text-white" title="${ROTULOS[item.tipo]}">${icone(item.tipo, 'size-3.5')}</span>
             <span class="absolute inset-x-0 bottom-0 px-1.5 pt-5 pb-1 bg-linear-to-t from-black/80 to-transparent text-white text-left">
                 <span class="block truncate text-xs font-semibold">${esc(item.titulo)}</span>
-                ${regiao ? `<span class="block truncate text-[10px] opacity-80">${esc(item.regiao)}</span>` : ''}
+                ${regiao ? `<span class="block truncate text-[10px] opacity-80">${esc(regiaoDe(item))}</span>` : ''}
             </span>
         </button>`;
 
@@ -120,17 +137,18 @@
 
     function pontuar(item, q) {
         const titulo = norm(item.titulo);
-        const regiao = norm(item.regiao);
-        const categoria = norm(item.categoria);
+        const regiao = norm(regiaoDe(item));
+        const categorias = item.categorias.map(norm);
         const tipo = ALIAS_TIPO[item.tipo].join(' ');
-        const tudo = `${titulo} | ${regiao} | ${categoria} | ${tipo}`;
+        const nacional = item.regiao ? '' : ' nacional';            // "brasil" ou "nacional" acham o conteúdo sem região
+        const tudo = `${titulo} | ${regiao}${nacional} | ${categorias.join(' | ')} | ${tipo}`;
 
         const palavras = q.split(/\s+/).filter(Boolean);
         if (!palavras.every((p) => tudo.includes(p))) return 0;
 
         if (titulo === q) return 4;
         if (titulo.includes(q)) return 3;
-        if (regiao === q || categoria === q) return 2;
+        if (regiao === q || categorias.includes(q) || (nacional && q === 'nacional')) return 2;
         return 1;
     }
 
@@ -160,6 +178,7 @@
         icone, capaHTML, quadrado,
         salvos, listaAudio, temSom, youtubeId,
         pesquisar, tipoExato,
+        regiaoDe, corDe, CATEGORIAS, REGIAO_NACIONAL,
         // atalhos usados pelos outros arquivos
         salvo: salvos.tem,
         alternarSalvo: salvos.alternar
