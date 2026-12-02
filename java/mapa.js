@@ -35,12 +35,16 @@ const estadosBrasil = {
 // Mude aqui e vale para o mapa, as capas provisórias, o disco do player, os blocos...
 // (cores de teste por enquanto: são as mesmas do slide)
 const CORES_REGIAO = {
-    "Norte": "#84BA21",
-    "Nordeste": "#29A5E0",
-    "Centro-Oeste": "#F5C800",
-    "Sudeste": "#EB7A0F",
-    "Sul": "#E01B1E"
+    "Norte": "#1E663B",
+    "Nordeste": "#DDA91B",
+    "Centro-Oeste": "#9E4218",
+    "Sudeste": "#A63838",
+    "Sul": "#2E6A7C"
 };
+
+
+
+
 
 // conteúdo sem região (Brasil todo)
 const COR_NACIONAL = "#9CA3AF";

@@ -14,42 +14,42 @@ const SITES = [
         nome: "Ministério da Cultura",
         url: "https://www.gov.br/cultura/pt-br",
         descricao: "Portal oficial do governo federal para a cultura",
-        imagem: null,
+        imagem: "../assets/imgs/",
         cor: "#84BA21"
     },
     {
         nome: "UNESCO",
         url: "https://www.unesco.org/pt",
         descricao: "Patrimônio Mundial e Imaterial da Humanidade",
-        imagem: null,
+        imagem: "../assets/imgs/unesco.png",
         cor: "#29A5E0"
     },
     {
         nome: "IPHAN",
         url: "https://www.gov.br/iphan/pt-br",
         descricao: "Instituto do Patrimônio Histórico e Artístico Nacional",
-        imagem: null,
+        imagem: "../assets/imgs/iphan.png",
         cor: "#EB7A0F"
     },
     {
         nome: "Funai",
         url: "https://www.gov.br/funai/pt-br",
         descricao: "Fundação Nacional dos Povos Indígenas",
-        imagem: null,
+        imagem: "../assets/imgs/funai.png",
         cor: "#E01B1E"
     },
     {
         nome: "Fundação Cultural Palmares",
         url: "https://www.gov.br/palmares/pt-br",
         descricao: "Cultura e história afro-brasileira",
-        imagem: null,
+        imagem: "../assets/imgs/",
         cor: "#F5C800"
     },
     {
         nome: "Ibram",
         url: "https://www.gov.br/museus/pt-br",
         descricao: "Instituto Brasileiro de Museus",
-        imagem: null,
+        imagem: "../assets/imgs/",
         cor: "#7c3aed"
     }
 ];
