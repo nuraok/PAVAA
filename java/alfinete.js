@@ -11,7 +11,7 @@
 // ============================================================
 (() => {
     const mapa = document.getElementById('mapa');
-    const svg = mapa.querySelector('svg');
+    const svg = mapa.querySelector('svg:not(.rosa)');   // (a rosa dos ventos também é um svg dentro do mapa)
     const NS = 'http://www.w3.org/2000/svg';
 
     // gota com a ponta em (0,0) e uma "bolinha" no meio
@@ -36,12 +36,27 @@
     // a ponta do alfinete (centro embaixo) fica exatamente sob o mouse
     const PONTA_X = 14, PONTA_Y = 34;
 
+    let ultimoX = 0, ultimoY = 0;
     const mostrarCursor = (e) => {
         if (e.pointerType !== 'mouse') return;
+        ultimoX = e.clientX; ultimoY = e.clientY;
         cursor.style.transform = `translate(${e.clientX - PONTA_X}px, ${e.clientY - PONTA_Y}px)`;
         cursor.classList.remove('hidden');
     };
     const esconderCursor = () => cursor.classList.add('hidden');
+
+    // ao rolar sem mexer o mouse, o mapa sai de baixo do ponteiro: confere e esconde o alfinete
+    let conferindo = false;
+    window.addEventListener('scroll', () => {
+        if (conferindo) return;
+        conferindo = true;
+        requestAnimationFrame(() => {
+            conferindo = false;
+            if (cursor.classList.contains('hidden')) return;
+            const sob = document.elementFromPoint(ultimoX, ultimoY);
+            if (!sob || !mapa.contains(sob)) esconderCursor();
+        });
+    }, { passive: true });
 
     mapa.addEventListener('pointerenter', mostrarCursor);
     mapa.addEventListener('pointermove', mostrarCursor);

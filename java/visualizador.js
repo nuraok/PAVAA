@@ -53,7 +53,7 @@
 
     const placeholder = (item, proporcao) => `
         <div class="grid place-items-center w-[min(36rem,100%)] ${proporcao} rounded-3xl text-black/30 shadow-2xl"
-            style="background:${window.BP.corDe(item)}">${icone(item.tipo, 'size-24')}</div>`;
+            style="background:${COR_PROVISORIA}">${icone(item.tipo, 'size-24')}</div>`;
 
     function conteudoHTML(item) {
         const m = item.midia || {};

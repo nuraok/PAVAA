@@ -71,7 +71,7 @@
             const cls = quadrada ? 'absolute inset-0 size-full object-cover' : 'block w-full h-auto';
             return `<img class="${cls}" src="${esc(item.midia.capa)}" alt="${esc(item.titulo)}" loading="lazy">`;
         }
-        const cor = corDe(item);
+        const cor = COR_PROVISORIA;
         if (quadrada) {
             return `<div class="absolute inset-0 grid place-items-center text-black/30" style="background:${cor}">${icone(item.tipo, 'size-14')}</div>`;
         }

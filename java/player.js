@@ -130,7 +130,7 @@
                     <button type="button" data-faixa="${i}" class="flex min-w-0 flex-1 items-center gap-2 rounded-lg px-1.5 py-1 text-left cursor-pointer hover:bg-stone-100 ${FOCO}">
                         ${item.midia && item.midia.capa
                             ? `<img src="${esc(item.midia.capa)}" alt="" class="size-8 shrink-0 rounded-md object-cover">`
-                            : `<span class="grid size-8 shrink-0 place-items-center rounded-md text-black/40" style="background:${corDe(item)}">${icone(item.tipo, 'size-4')}</span>`}
+                            : `<span class="grid size-8 shrink-0 place-items-center rounded-md text-black/40" style="background:${COR_PROVISORIA}">${icone(item.tipo, 'size-4')}</span>`}
                         <span class="min-w-0">
                             <span class="block truncate text-sm font-semibold">${esc(item.titulo)}</span>
                             <span class="block truncate text-[11px] text-stone-500">${ROTULOS[item.tipo]} · ${esc(regiaoDe(item))}</span>
@@ -226,6 +226,7 @@
     function sincronizar() {
         const idAtual = atual() && atual().id;
         fila = listaAudio.itens();
+        raiz.classList.toggle('hidden', fila.length === 0);   // só aparece com áudio na lista
 
         if (fila.length === 0) {
             audio.pause();

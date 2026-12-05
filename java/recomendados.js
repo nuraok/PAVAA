@@ -39,6 +39,14 @@
         const resto = embaralhar(conteudos.filter((c) => !doEstado.includes(c) && !daRegiao.includes(c)));
         const prioridade = [...doEstado, ...daRegiao, ...resto];
 
+        // com estado escolhido a ordem é fixa: 1º o estado, 2º a região, 3º o Brasil em geral, 4º o resto
+        if (uf) {
+            const { regiaoDe, REGIAO_NACIONAL } = window.BP;
+            const nacionais = resto.filter((c) => regiaoDe(c) === REGIAO_NACIONAL);
+            const outros = resto.filter((c) => !nacionais.includes(c));
+            return [...doEstado, ...daRegiao, ...nacionais, ...outros].slice(0, Math.max(LINHA, Math.min(doEstado.length, MAXIMO)));
+        }
+
         // 1) tudo o que é do estado
         const escolhidos = doEstado.slice(0, MAXIMO);
 
@@ -91,11 +99,7 @@
     // barra de recomendados minimizada: o mapa sobe e aproveita o espaço (evento "barra:mudou", busca.js)
     document.addEventListener('barra:mudou', (e) => {
         const minimizada = e.detail.minimizada;
-        const tela = document.getElementById('primeira-tela');
-        tela.classList.toggle('pt-40', !minimizada);
-        tela.classList.toggle('pt-14', minimizada);
-        mapa.classList.toggle('h-[calc(100dvh-16rem)]', !minimizada);
-        mapa.classList.toggle('h-[calc(100dvh-9.5rem)]', minimizada);
+        // (os recomendados agora são um painel suspenso: o mapa não precisa mais se mexer)
     });
 
     window.BP.recomendados = {

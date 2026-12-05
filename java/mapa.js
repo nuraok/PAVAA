@@ -35,11 +35,11 @@ const estadosBrasil = {
 // Mude aqui e vale para o mapa, as capas provisórias, o disco do player, os blocos...
 // (cores de teste por enquanto: são as mesmas do slide)
 const CORES_REGIAO = {
-    "Norte": "#1E663B",
-    "Nordeste": "#DDA91B",
-    "Centro-Oeste": "#9E4218",
-    "Sudeste": "#A63838",
-    "Sul": "#2E6A7C"
+    "Norte": "#00A859",
+    "Nordeste": "#FFC20E",
+    "Centro-Oeste": "#F2571B",
+    "Sudeste": "#E63946",
+    "Sul": "#1F5BE0"
 };
 
 
@@ -49,12 +49,36 @@ const CORES_REGIAO = {
 // conteúdo sem região (Brasil todo)
 const COR_NACIONAL = "#9CA3AF";
 
+// capa provisória (enquanto não há foto): neutra, para não poluir
+const COR_PROVISORIA = "#E9ECF6";
+
+// tons de branco/cinza do mapa em repouso (a cor real só aparece no hover)
+const TONS_MAPA = { "Norte": "#EDEDEA", "Nordeste": "#D9D9D5", "Centro-Oeste": "#F7F7F5", "Sudeste": "#CDCDC8", "Sul": "#E3E3DF" };
+
 // pinta cada estado do mapa com a cor da sua região (chame de novo depois de mudar as cores)
 function pintarMapa() {
     document.querySelectorAll('#mapa path.sm_state').forEach((caminho) => {
         const classe = [...caminho.classList].find((c) => /^sm_state_BR[A-Z]{2}$/.test(c));
         const estado = classe && estadosBrasil[classe.slice(-2)];
-        if (estado && CORES_REGIAO[estado.regiao]) caminho.style.fill = CORES_REGIAO[estado.regiao];
+        if (estado && CORES_REGIAO[estado.regiao]) {
+            caminho.style.setProperty('--tom', TONS_MAPA[estado.regiao]);
+            caminho.style.setProperty('--cor-real', CORES_REGIAO[estado.regiao]);
+        }
     });
 }
 pintarMapa();
+
+// hover: passar numa região do mapa mostra a cor real da região inteira
+(() => {
+    const mapa = document.getElementById('mapa');
+    if (!mapa) return;
+    const regiaoDe = (p) => {
+        const classe = [...p.classList].find((c) => /^sm_state_BR[A-Z]{2}$/.test(c));
+        const estado = classe && estadosBrasil[classe.slice(-2)];
+        return estado && estado.regiao;
+    };
+    const destacar = (regiao) => mapa.querySelectorAll('path.sm_state')
+        .forEach((p) => p.classList.toggle('destaque', !!regiao && regiaoDe(p) === regiao));
+    mapa.addEventListener('mouseover', (e) => { const p = e.target.closest('path.sm_state'); destacar(p ? regiaoDe(p) : null); });
+    mapa.addEventListener('mouseleave', () => destacar(null));
+})();

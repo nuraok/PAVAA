@@ -7,10 +7,10 @@ const mouseSpeed = 200
 
 function change(item) {
     itensArray.forEach(elemento => {
-        elemento.style.backgroundColor = "red";
+        elemento.classList.remove('nav-ativo');
     });
     if (item) {
-        item.style.backgroundColor = "white";
+        item.classList.add('nav-ativo');
     }
 }
 

@@ -22,7 +22,7 @@
 
     // ---------- Notícias ----------
     function cardNoticia(n) {
-        const cor = CORES_REGIAO[n.regiao] || '#888';
+        const cor = COR_PROVISORIA;
         const data = n.data
             ? new Date(`${n.data}T00:00:00`).toLocaleDateString('pt-BR', { day: '2-digit', month: 'short', year: 'numeric' })
             : '';

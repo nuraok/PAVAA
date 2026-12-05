@@ -78,6 +78,8 @@
     try { minimizado = localStorage.getItem(CHAVE_MIN) === '1'; } catch (e) { /* vale só nesta visita */ }
     const placeholderOriginal = input.placeholder;
 
+    let porMapa = false;   // recomendados abertos por um clique no mapa
+
     // ---------- desenho ----------
     const acao = (atributo, texto) =>
         `<button type="button" ${atributo} class="underline cursor-pointer text-stone-700 hover:text-black ${FOCO}">${texto}</button>`;
@@ -127,7 +129,8 @@
         const alto = !emModal && !minimizado;              // altura fixa só com os blocos à mostra
         area.classList.toggle('h-40', alto);
         area.classList.toggle('items-start', !alto);
-        area.classList.toggle('hidden', emModal && !visivel);
+        area.classList.toggle('hidden', !(emModal ? visivel : (input.value.trim() !== '' || porMapa)));
+        area.classList.toggle('busca-area--modal', emModal);
         sugestoes.classList.toggle('w-full', emModal);
         sugestoes.classList.toggle('max-h-72', emModal);
         sugestoes.classList.toggle('max-h-40', !emModal && minimizado);
@@ -257,6 +260,7 @@
 
     // o mapa mudou os recomendados: limpa o texto para a barra mostrá-los
     document.addEventListener('recomendados:mudou', (e) => {
+        porMapa = e.detail.origem === 'mapa' && window.BP.recomendados.temEstado();
         if (e.detail.origem === 'mapa' && input.value) {
             input.value = '';
             notificar();
@@ -277,5 +281,12 @@
     // o modal lê o texto atual ao abrir
     window.BP.textoBusca = () => input.value;
 
-    minimizar(minimizado, false);      // desenha pela primeira vez já no estado guardado
+    // clicar fora (e fora do mapa) recolhe os recomendados abertos pelo mapa
+    document.addEventListener('click', (e) => {
+        if (!porMapa || e.target.closest('#busca-area, #busca, #mapa')) return;
+        porMapa = false;
+        atualizar();
+    });
+
+    minimizar(false, false);      // desenha pela primeira vez já no estado guardado
 })();

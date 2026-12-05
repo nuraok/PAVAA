@@ -1,1 +1,13 @@
-@import "tailwindcss"; 
+@import "tailwindcss";
+
+/* fontes do projeto -> classes font-zunero, font-talina, font-bright-holiday, font-dusty-grunge, font-mangaba, font-manga-speak
+   (os @font-face ficam em dist/tema.css) */
+@theme {
+    --font-zunero: "Zunero Club", system-ui, sans-serif;
+    --font-talina: "Talina", system-ui, sans-serif;
+    --font-bright-holiday: "Bright Holiday", system-ui, sans-serif;
+    --font-dusty-grunge: "Dusty Grunge", system-ui, sans-serif;
+    --font-mangaba: "Mangaba", system-ui, sans-serif;
+    --font-vankis: "Vankis", system-ui, sans-serif;
+    --font-manga-speak: "Manga Speak", system-ui, sans-serif;
+}
