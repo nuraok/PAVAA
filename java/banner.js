@@ -30,6 +30,9 @@
     // o nome leva de volta ao banner (o banner é "sticky", então o link #inicio sozinho não rola)
     document.querySelector('.marca').addEventListener('click', (e) => {
         e.preventDefault();
+        // fecha o que estiver aberto por cima (visualizador e biblioteca/salvos) antes de voltar ao banner
+        if (visualizador && !visualizador.classList.contains('hidden')) document.dispatchEvent(new KeyboardEvent('keydown', { key: 'Escape' }));
+        if (modalAberto) document.getElementById('modal-fechar').click();
         window.scrollTo({ top: 0 });
     });
 

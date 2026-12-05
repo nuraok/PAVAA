@@ -1,3 +1,7 @@
+@font-face{font-family:"Among";src:url("../assets/fonts/among/AMONG.otf");font-display:swap}
+@font-face{font-family:"Registan Trial";src:url("../assets/fonts/registan/Registan Trial.otf");font-display:swap}
+.font-among{font-family:"Among",system-ui,sans-serif}
+.font-registan{font-family:"Registan Trial",system-ui,sans-serif}
 @font-face{font-family:"Vankis";src:url("../assets/fonts/vankis/Vankis-Black.otf");font-weight:900;font-display:swap}
 .font-vankis{font-family:"Vankis",system-ui,sans-serif}
 @font-face{font-family:"Zunero Club";src:url("../assets/fonts/zunero-club/ZuneroClub-Regular.otf");font-style:normal;font-display:swap}
@@ -25,7 +29,7 @@
   --acento:var(--azul);
   --tinta:var(--azul);
   --ruido:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
-  --topo-h:4rem; --p:0; --q:0;
+  --topo-h:4rem;--margem-x:clamp(1rem,4vw,4rem); /* mesma margem lateral: logo, banner, conteúdo e rodapé */ --p:0; --q:0;
 }
 html{scroll-behavior:smooth}
 html[data-movimento="reduzido"]{scroll-behavior:auto}
@@ -36,13 +40,13 @@ body{background:var(--fundo);color:var(--azul)}
 .listras{display:block;height:1.1rem;border-radius:99px;background:linear-gradient(var(--verde) 0 33.4%,var(--amarelo) 0 66.7%,var(--azul) 0)}
 
 /* ---------- header: invisível no banner, vidro fosco com ruído depois ---------- */
-.topo{position:fixed;inset:0 0 auto 0;height:var(--topo-h);z-index:20;display:flex;align-items:center;gap:1.25rem;padding:0 clamp(1rem,3vw,2.5rem);
+.topo{position:fixed;inset:0 0 auto 0;height:var(--topo-h);z-index:20;display:flex;align-items:center;gap:1.25rem;padding:0 var(--margem-x);
   background:color-mix(in srgb,#fff calc(var(--p)*62%),transparent);
   -webkit-backdrop-filter:blur(calc(var(--p)*18px)) saturate(1.2);backdrop-filter:blur(calc(var(--p)*18px)) saturate(1.2);
   border-bottom:1px solid rgb(255 255 255/calc(var(--p)*.7));box-shadow:0 8px 30px rgb(16 34 138/calc(var(--p)*.14))}
 .topo::before{content:"";position:absolute;inset:0;background:var(--ruido);opacity:calc(var(--p)*.22);mix-blend-mode:multiply;pointer-events:none}
 .topo>*{position:relative}
-.marca{font-size:1.9rem;line-height:1;color:var(--azul);text-decoration:none;opacity:var(--p)}
+.marca{font-size:1.9rem;line-height:1;color:color-mix(in srgb,#fff,var(--azul) calc(var(--q)*100%));text-decoration:none;text-shadow:0 1px 8px rgb(0 0 0/calc(.65 - var(--q)*.65)),0 0 10px rgb(255 255 255/calc(var(--q)*.85))}
 .busca-wrap{opacity:var(--p)}
 html[data-banner="1"] .busca-wrap{visibility:hidden}
 .nav{display:flex;gap:.4rem;margin-right:auto;overflow-x:auto;scrollbar-width:none;padding:.25rem}
@@ -55,7 +59,6 @@ html[data-banner="1"] .busca-wrap{visibility:hidden}
 
 /* ---------- banner ---------- */
 .hero{position:sticky;top:0;height:100svh;min-height:32rem;overflow:hidden;z-index:0;background:var(--azul)}
-.hero .listras{width:min(100%,38rem);margin:1.6rem 0 1.1rem;box-shadow:0 0 22px rgb(255 209 0/.45)}
 
 /* ---------- conteúdo (tudo branco) ---------- */
 .mapa-secao{display:flex;gap:clamp(1.5rem,4vw,4rem);align-items:center;justify-content:center;padding:6rem 0 4rem;min-height:100svh}
@@ -76,7 +79,7 @@ html[data-banner="1"] .busca-wrap{visibility:hidden}
 #configm button:hover{background:rgb(16 34 138/.08)}
 #configm button[aria-expanded="true"]{background:var(--azul);color:#fff}
 #panelmodal{position:absolute;top:calc(100% + .6rem);right:calc(50% + 2.2rem);width:15rem;min-height:0;padding:1rem;border-radius:1.25rem!important;background:#fff;color:var(--azul);border:1px solid rgb(16 34 138/.12);box-shadow:0 10px 30px rgb(16 34 138/.18)}
-.rodape{margin:2rem calc(-1*clamp(1rem,4vw,4rem)) 0;padding:2rem clamp(1rem,4vw,4rem);background:var(--azul);color:#fff;font-size:.9rem}
+.rodape{margin:2rem calc(-1*var(--margem-x)) 0;padding:2rem var(--margem-x);background:var(--azul);color:#fff;font-size:.9rem}
 /* mapa <-> legenda sincronizados */
 #mapa svg path.sm_state:hover{stroke:var(--azul)!important;stroke-width:1.6px}
 #mapa svg path.sm_state.destaque{fill:var(--cor-real)!important}
@@ -90,18 +93,15 @@ html[data-banner="1"] .busca-wrap{visibility:hidden}
 html[data-trava="1"]{overflow:hidden}
 
 /* ---------- v4: banner estático que some, retrô-tecnologia ---------- */
-:root{--fonte-titulo:"Zunero Club",system-ui,sans-serif; /* teste: "Vankis" lê o V como U */--mapa-h:min(calc(100dvh - 9rem),46rem);--fonte-subtitulo:system-ui,"Segoe UI",Roboto,sans-serif}
+:root{--fonte-titulo:"Bright Holiday",system-ui,sans-serif;--mapa-h:min(calc(100dvh - 9rem),46rem);--fonte-subtitulo:system-ui,"Segoe UI",Roboto,sans-serif}
 .hero{background:var(--fundo)}
-.hero-foto{position:absolute;inset:-8px;background:url(../assets/imgs/background.jpeg) center/cover;filter:url(#vhs) saturate(1.7) contrast(1.1);opacity:calc(1 - var(--q))}
+.hero-foto{position:absolute;inset:-8px;background:url(../assets/imgs/background.jpeg) center/cover;filter:url(#vhs) saturate(2.04) contrast(1.1);opacity:calc(1 - var(--q))}
 .hero-foto::before{content:"";position:absolute;inset:0;z-index:1;background:repeating-linear-gradient(0deg,rgb(0 0 0/.18) 0 1px,transparent 1px 3px),var(--ruido);opacity:.45;mix-blend-mode:multiply}
 .hero::after{content:"";position:absolute;left:0;right:0;top:-30%;height:30%;z-index:2;pointer-events:none;background:linear-gradient(transparent,rgb(255 255 255/.12),transparent);opacity:calc(1 - var(--q));animation:varredura 8s linear infinite}
 @keyframes varredura{to{top:110%}}
-.hero-conteudo{position:absolute;left:clamp(1rem,5vw,4.5rem);right:clamp(1rem,5vw,4.5rem);bottom:clamp(5rem,20vh,10rem);color:#fff;z-index:3;opacity:calc(1 - var(--q)*1.6)}
-.hero h1{margin:0;font-family:var(--fonte-titulo);font-size:clamp(5rem,22vw,19rem);line-height:.85;letter-spacing:.02em;font-weight:400;text-shadow:.04em .04em 0 var(--azul),-.02em -.02em 0 var(--verde),0 0 .5em rgb(255 209 0/.55)}
-.hero p{margin:0;font-family:var(--fonte-subtitulo);font-weight:700;text-transform:uppercase;letter-spacing:.22em;font-size:clamp(.9rem,1.8vw,1.35rem);text-shadow:0 1px 10px rgb(0 0 0/.6)}
 html[data-movimento="reduzido"] .hero::after{display:none}
 @media (prefers-reduced-motion:reduce){.hero::after{display:none}}
-.principal{position:relative;z-index:1;background:var(--fundo);padding:0 clamp(1rem,4vw,4rem)}
+.principal{position:relative;z-index:1;background:var(--fundo);padding:0 var(--margem-x)}
 /* header: sem cor no banner; cor só depois que o banner some */
 .nav-item{border-radius:999px;background:transparent;transition:background-color .2s}
 .nav-item a{display:block;padding:.4rem .95rem;font-size:.92rem;font-weight:700;color:color-mix(in srgb,#fff,var(--azul) calc(var(--q)*100%));text-decoration:none;border-radius:999px;text-shadow:0 1px 8px rgb(0 0 0/calc(.65 - var(--q)*.65)),0 0 10px rgb(255 255 255/calc(var(--q)*.85))}
@@ -138,7 +138,6 @@ html[data-movimento="reduzido"] #busca-blocos [data-id],html[data-movimento="red
 
 /* ---------- v5 ---------- */
 /* header: o nome ocupa o lugar mesmo escondido (nada se desloca entre as fases) */
-html[data-banner="1"] .marca{visibility:hidden}
 /* o header só muda depois que o banner sumiu por completo; texto acompanha a cor do fundo (q) */
 .nav-item.nav-ativo{background:color-mix(in srgb,var(--azul) calc(var(--p)*100%),transparent)}
 .nav-item.nav-ativo a{color:color-mix(in srgb,#fff calc(var(--p)*100%),color-mix(in srgb,#fff,var(--azul) calc(var(--q)*100%)));text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.4rem;text-decoration-color:color-mix(in srgb,currentColor calc((1 - var(--p))*100%),transparent)}
@@ -152,3 +151,20 @@ html[data-banner="1"] .marca{visibility:hidden}
 @media (max-width:860px){.mapa-secao{flex-direction:column;align-items:stretch}.marca{display:none}.cartao-estado{height:auto}.cartao-foto{flex:none;aspect-ratio:16/10}}
 
 #mapa svg path.sm_state.selecionado{fill:var(--cor-real)!important;stroke:var(--azul)!important;stroke-width:1.6px;filter:none}
+
+/* ---------- v6: título no clima do logo retrô (brilho de fosforo + listras) ---------- */
+/* a fonte do título vem da CLASSE no <h1> (font-dusty-grunge, font-vankis, font-among...) */
+.hero-conteudo{position:absolute;left:var(--margem-x);right:var(--margem-x);bottom:clamp(3rem,13vh,8rem);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;color:#fffbe8;z-index:3;opacity:calc(1 - var(--q)*1.6)}
+.hero h1{margin:0 0 .9rem -.035em;font-size:clamp(5rem,min(21vw,31vh),22rem);line-height:.9;letter-spacing:.04em;font-weight:400;
+  text-shadow:0 0 .06em rgb(255 255 255/.9),0 0 .4em rgb(255 209 0/.55),-.006em 0 0 rgb(255 60 90/.3),.006em 0 0 rgb(0 210 255/.3)}
+
+/* ---------- v7: texto do banner em 3 níveis + duas composições ---------- */
+.hero .hero-texto{display:inline-block}
+.hero .hero-sub{margin:0;font-family:var(--fonte-subtitulo);font-weight:800;text-transform:uppercase;letter-spacing:.26em;font-size:clamp(1rem,1.9vw,1.45rem);text-shadow:0 0 10px rgb(255 255 255/.55),0 1px 8px rgb(0 0 0/.6)}
+.hero .hero-divisor{border:0;height:2px;margin:.7rem 0;background:#fff}
+.hero .hero-frase{margin:0;font-family:var(--fonte-subtitulo);font-weight:500;letter-spacing:.04em;font-size:clamp(.8rem,1.2vw,1rem);text-shadow:0 1px 8px rgb(0 0 0/.65)}
+/* composição A: texto à direita, sobre a parte colorida (foto original, pessoa à esquerda) */
+.hero--direita .hero-conteudo{left:auto;text-align:right;align-items:flex-end}
+/* composição B: foto espelhada (pessoa à direita) e texto à esquerda, sobre a parte colorida */
+.hero--espelhado .hero-foto{transform:scaleX(-1)}
+.hero--direita h1{margin:0 -.075em .9rem 0}

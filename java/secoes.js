@@ -89,7 +89,7 @@
             + (varios ? [SITES[0]] : []).map((s) => bannerSite(s, true)).join('');
 
         secao.innerHTML = `
-            <h2 class="mb-4 px-8 text-3xl font-bold">Sites</h2>
+            <h2 class="mb-4 text-3xl font-bold">Sites</h2>
             <div id="sites-carrossel" role="region" aria-roledescription="carrossel" aria-label="Sites recomendados"
                 class="overflow-hidden bg-white text-stone-900 shadow-md">
                 <div id="sites-faixa" class="flex cursor-grab snap-x snap-mandatory overflow-x-auto select-none [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">${faixaHTML}</div>
