@@ -99,7 +99,13 @@
             const v = JSON.parse(localStorage.getItem(chave));
             if (Array.isArray(v)) ids = v;
         } catch (e) { /* sem armazenamento: vale só durante a visita */ }
-        const conjunto = new Set(ids);
+        // descarta ids que não existem mais nos conteúdos (item removido ou renomeado):
+        // eram o "item fantasma" que contava na lista sem aparecer em lugar nenhum
+        const validos = ids.filter((id) => achar(id));
+        if (validos.length !== ids.length) {
+            try { localStorage.setItem(chave, JSON.stringify(validos)); } catch (e) { /* idem */ }
+        }
+        const conjunto = new Set(validos);
 
         return {
             tem: (id) => conjunto.has(id),

@@ -1,0 +1,236 @@
+@font-face{font-family:"Among";src:url("../assets/fonts/among/AMONG.otf");font-display:swap}
+@font-face{font-family:"Registan Trial";src:url("../assets/fonts/registan/Registan Trial.otf");font-display:swap}
+.font-among{font-family:"Among",system-ui,sans-serif}
+.font-registan{font-family:"Registan Trial",system-ui,sans-serif}
+@font-face{font-family:"Vankis";src:url("../assets/fonts/vankis/Vankis-Black.otf");font-weight:900;font-display:swap}
+.font-vankis{font-family:"Vankis",system-ui,sans-serif}
+@font-face{font-family:"Zunero Club";src:url("../assets/fonts/zunero-club/ZuneroClub-Regular.otf");font-style:normal;font-display:swap}
+@font-face{font-family:"Zunero Club";src:url("../assets/fonts/zunero-club/ZuneroClub-Oblique.otf");font-style:italic;font-display:swap}
+@font-face{font-family:"Talina";src:url("../assets/fonts/talina-demo/Talina DEMO.otf");font-style:normal;font-display:swap}
+@font-face{font-family:"Bright Holiday";src:url("../assets/fonts/bright-holiday/Bright Holiday.otf");font-style:normal;font-display:swap}
+@font-face{font-family:"Dusty Grunge";src:url("../assets/fonts/dusty-grunge/Dusty Grunge.otf");font-style:normal;font-display:swap}
+@font-face{font-family:"Mangaba";src:url("../assets/fonts/mangaba/Mangaba.otf");font-style:normal;font-display:swap}
+@font-face{font-family:"Manga Speak";src:url("../assets/fonts/manga_speak/manga_speak.ttf");font-style:normal;font-display:swap}
+/* fontes como classes (equivalentes às do @theme do Tailwind, para funcionar sem recompilar) */
+.font-zunero{font-family:"Zunero Club",system-ui,sans-serif}
+.font-talina{font-family:"Talina",system-ui,sans-serif}
+.font-bright-holiday{font-family:"Bright Holiday",system-ui,sans-serif}
+.font-dusty-grunge{font-family:"Dusty Grunge",system-ui,sans-serif}
+.font-mangaba{font-family:"Mangaba",system-ui,sans-serif}
+.font-manga-speak{font-family:"Manga Speak",system-ui,sans-serif}
+
+/* tema.css — tema claro, retrô moderno (escrito à mão: funciona sem recompilar o Tailwind) */
+:root{
+  /* regra 60 / 30 / 10 */
+  --fundo:#FFFFFF;   /* 60% superfícies */
+  --azul:#10228A;    /* 30% texto, rodapé, camadas escuras */
+  --amarelo:#FFD100; /* 10% destaque (sempre com texto azul por cima) */
+  --verde:#00A859;   /* pequenos detalhes: listras do nome */
+  --acento:var(--azul);
+  --tinta:var(--azul);
+  --ruido:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='160' height='160'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.85' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 0 .55 0'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  --topo-h:4rem;--margem-x:clamp(1rem,4vw,4rem); /* mesma margem lateral: logo, banner, conteúdo e rodapé */ --p:0; --q:0;
+}
+html{scroll-behavior:smooth}
+html[data-movimento="reduzido"]{scroll-behavior:auto}
+body{background:var(--fundo);color:var(--azul)}
+.hidden{display:none!important}
+:focus-visible{outline:3px solid var(--azul);outline-offset:2px}
+.topo :focus-visible,.hero :focus-visible{outline-color:var(--amarelo)}
+.listras{display:block;height:1.1rem;border-radius:99px;background:linear-gradient(var(--verde) 0 33.4%,var(--amarelo) 0 66.7%,var(--azul) 0)}
+
+/* ---------- header: invisível no banner, vidro fosco com ruído depois ---------- */
+.topo{position:fixed;inset:0 0 auto 0;height:var(--topo-h);z-index:20;display:flex;align-items:center;gap:1.25rem;padding:0 var(--margem-x);
+  background:color-mix(in srgb,#fff calc(var(--p)*62%),transparent);
+  -webkit-backdrop-filter:blur(calc(var(--p)*18px)) saturate(1.2);backdrop-filter:blur(calc(var(--p)*18px)) saturate(1.2);
+  border-bottom:1px solid rgb(255 255 255/calc(var(--p)*.7));box-shadow:0 8px 30px rgb(16 34 138/calc(var(--p)*.14))}
+.topo::before{content:"";position:absolute;inset:0;background:var(--ruido);opacity:calc(var(--p)*.22);mix-blend-mode:multiply;pointer-events:none}
+.topo>*{position:relative}
+.marca{font-size:1.9rem;line-height:1;color:color-mix(in srgb,#fff,var(--azul) calc(var(--q)*100%));text-decoration:none;text-shadow:0 1px 8px rgb(0 0 0/calc(.65 - var(--q)*.65)),0 0 10px rgb(255 255 255/calc(var(--q)*.85))}
+.busca-wrap{opacity:var(--p)}
+html[data-banner="1"] .busca-wrap{visibility:hidden}
+.nav{display:flex;gap:.4rem;margin-right:auto;overflow-x:auto;scrollbar-width:none;padding:.25rem}
+.busca-wrap{position:relative;width:clamp(10rem,20vw,16rem)}
+.busca-input::placeholder{color:#4a5590}
+.busca-area{position:absolute;right:0;top:calc(100% + .9rem);width:min(44rem,calc(100vw - 2rem));z-index:50;gap:.5rem}
+.busca-area:not(.hidden){display:flex}
+.busca-area.busca-area--modal{width:100%}
+.busca-min-oculto{display:none!important}
+
+/* ---------- banner ---------- */
+.hero{position:sticky;top:0;height:100svh;min-height:32rem;overflow:hidden;z-index:0;background:var(--azul)}
+
+/* ---------- conteúdo (tudo branco) ---------- */
+#mapa svg path.sm_state{fill:var(--tom,#e6e6e3)!important;stroke:#8d94b8!important;stroke-width:.6px;filter:none;transition:fill .15s}
+#mapa svg.rosa{position:absolute;right:1rem;bottom:1rem;width:4.5rem;height:4.5rem;color:var(--azul);pointer-events:none}
+
+/* ---------- ajustes: mais limpo ---------- */
+.busca-input{width:100%;height:2.5rem;padding:0 1rem;border-radius:999px;border:1.5px solid rgb(16 34 138/.45);background:#fff;color:var(--azul);font-size:.9rem}
+.busca-input:focus{border-color:var(--azul);outline:3px solid rgb(16 34 138/.2);outline-offset:0}
+.config-wrap{position:relative;flex:none}
+.icone-btn{display:grid;place-items:center;width:2.6rem;height:2.6rem;border-radius:999px;border:0;cursor:pointer;color:var(--azul);background:#fff}
+.icone-btn svg{width:1.3rem;height:1.3rem}
+#configm{position:absolute;top:calc(100% + .6rem);left:50%;transform:translateX(-50%);width:auto;height:auto;padding:.35rem;gap:.15rem;border-radius:999px!important;background:#fff;border:1px solid rgb(16 34 138/.12);box-shadow:0 10px 30px rgb(16 34 138/.18)}
+#configm:not(.hidden){display:flex;flex-direction:column}
+#configm button{display:grid;place-items:center;width:2.4rem;height:2.4rem;border:0;border-radius:999px;background:transparent;color:var(--azul);cursor:pointer;box-shadow:none!important}
+#configm button svg{width:1.25rem;height:1.25rem}
+#configm button:hover{background:rgb(16 34 138/.08)}
+#configm button[aria-expanded="true"]{background:var(--azul);color:#fff}
+#panelmodal{position:absolute;top:calc(100% + .6rem);right:calc(50% + 2.2rem);width:15rem;min-height:0;padding:1rem;border-radius:1.25rem!important;background:#fff;color:var(--azul);border:1px solid rgb(16 34 138/.12);box-shadow:0 10px 30px rgb(16 34 138/.18)}
+.rodape{margin:2rem calc(-1*var(--margem-x)) 0;padding:2rem var(--margem-x);background:var(--azul);color:#fff;font-size:.9rem}
+/* mapa <-> legenda sincronizados */
+#mapa svg path.sm_state:hover{stroke:var(--azul)!important;stroke-width:1.6px}
+#mapa svg path.sm_state.destaque{fill:var(--cor-real)!important}
+/* biblioteca / salvos: painel branco */
+#modal-overlay{top:var(--topo-h)!important;left:0!important;z-index:5;background:rgb(16 34 138/.28)!important;-webkit-backdrop-filter:blur(3px);backdrop-filter:blur(3px)}
+#modal-panel{background:#fff!important;color:var(--azul)!important;border:1px solid rgb(16 34 138/.12)}
+#modal-panel .text-white\/70{color:#5a6499}
+#modal-fechar{background:rgb(16 34 138/.08)!important;color:var(--azul)!important}
+#modal-corpo{overscroll-behavior:contain}
+#modal-corpo .bg-white{box-shadow:0 0 0 1px rgb(16 34 138/.14)}
+html[data-trava="1"]{overflow:hidden}
+
+/* ---------- v4: banner estático que some, retrô-tecnologia ---------- */
+:root{--fonte-titulo:"Bright Holiday",system-ui,sans-serif;--mapa-h:min(calc(100dvh - 14rem),44rem);--fonte-subtitulo:system-ui,"Segoe UI",Roboto,sans-serif}
+.hero{background:var(--fundo)}
+.hero-foto{position:absolute;inset:-8px;background:url(../assets/imgs/background.jpeg) center/cover;filter:url(#vhs) saturate(2.04) contrast(1.1);opacity:calc(1 - var(--q))}
+.hero-foto::before{content:"";position:absolute;inset:0;z-index:1;background:repeating-linear-gradient(0deg,rgb(0 0 0/.18) 0 1px,transparent 1px 3px),var(--ruido);opacity:.45;mix-blend-mode:multiply}
+.hero::after{content:"";position:absolute;left:0;right:0;top:-30%;height:30%;z-index:2;pointer-events:none;background:linear-gradient(transparent,rgb(255 255 255/.12),transparent);opacity:calc(1 - var(--q));animation:varredura 8s linear infinite}
+@keyframes varredura{to{top:110%}}
+html[data-movimento="reduzido"] .hero::after{display:none}
+@media (prefers-reduced-motion:reduce){.hero::after{display:none}}
+.principal{position:relative;z-index:1;background:var(--fundo);padding:0 var(--margem-x)}
+/* header: sem cor no banner; cor só depois que o banner some */
+.nav-item{border-radius:999px;background:transparent;transition:background-color .2s}
+.nav-item a{display:block;padding:.4rem .95rem;font-size:.92rem;font-weight:700;color:color-mix(in srgb,#fff,var(--azul) calc(var(--q)*100%));text-decoration:none;border-radius:999px;text-shadow:0 1px 8px rgb(0 0 0/calc(.65 - var(--q)*.65)),0 0 10px rgb(255 255 255/calc(var(--q)*.85))}
+.nav-item:hover{background:rgb(128 138 190/.22)}
+#configb{background:color-mix(in srgb,var(--amarelo) calc(var(--p)*100%),transparent);color:color-mix(in srgb,#fff,var(--azul) calc(var(--q)*100%))}
+#configb svg{filter:drop-shadow(0 1px 4px rgb(0 0 0/calc(.65 - var(--q)*.65))) drop-shadow(0 0 6px rgb(255 255 255/calc(var(--q)*.85)))}
+#configb:hover{background:color-mix(in srgb,var(--amarelo) calc(var(--p)*100%),rgb(255 255 255/.2))}
+#configb[aria-expanded="true"]{background:var(--azul);color:var(--amarelo)}
+#configb[aria-expanded="true"] svg{filter:none}
+/* cartão do estado (no lugar da legenda) */
+.cartao-foto img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cartao-corpo{padding:1.1rem 1.25rem 1.3rem;animation:entra-direita .35s both}
+.cartao-regiao{display:flex;align-items:center;gap:.55rem;margin:0 0 .5rem;font-weight:700;font-size:.9rem}
+.cartao-regiao i{width:1.2rem;height:1.2rem;border-radius:.3rem;background:var(--cor-real);border:1.5px solid var(--azul);flex:none}
+.cartao-corpo h3{margin:0;font-size:1.5rem;line-height:1.15}
+.cartao-capital{margin:.15rem 0 .75rem;font-size:.85rem;color:#5a6499}
+.cartao-corpo p:last-child{margin:0;line-height:1.5}
+/* recomendados entram da direita para a esquerda */
+@keyframes entra-direita{from{opacity:0;transform:translateX(2.5rem)}to{opacity:1;transform:none}}
+#busca-blocos [data-id]{animation:entra-direita .4s cubic-bezier(.2,.8,.2,1) both}
+#busca-blocos [data-id]:nth-of-type(2){animation-delay:0.06s}
+#busca-blocos [data-id]:nth-of-type(3){animation-delay:0.12s}
+#busca-blocos [data-id]:nth-of-type(4){animation-delay:0.18s}
+#busca-blocos [data-id]:nth-of-type(5){animation-delay:0.24s}
+#busca-blocos [data-id]:nth-of-type(6){animation-delay:0.30s}
+#busca-blocos [data-id]:nth-of-type(7){animation-delay:0.36s}
+#busca-blocos [data-id]:nth-of-type(8){animation-delay:0.42s}
+#busca-blocos [data-id]:nth-of-type(9){animation-delay:0.48s}
+#busca-blocos [data-id]:nth-of-type(10){animation-delay:0.54s}
+html[data-movimento="reduzido"] #busca-blocos [data-id],html[data-movimento="reduzido"] .cartao-corpo{animation:none}
+/* filtros da biblioteca */
+#modal-panel select{-webkit-appearance:none;appearance:none;height:2.25rem;padding:0 2.2rem 0 1rem;border-radius:999px;border:1.5px solid rgb(16 34 138/.35)!important;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%2310228A' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E") no-repeat right .85rem center/.8rem!important;color:var(--azul)!important;font-size:.875rem;font-weight:600}
+#modal-panel select:hover{border-color:var(--azul)!important}
+
+/* ---------- v5 ---------- */
+/* header: o nome ocupa o lugar mesmo escondido (nada se desloca entre as fases) */
+/* o header só muda depois que o banner sumiu por completo; texto acompanha a cor do fundo (q) */
+.nav-item.nav-ativo{background:color-mix(in srgb,var(--azul) calc(var(--p)*100%),transparent)}
+.nav-item.nav-ativo a{color:color-mix(in srgb,#fff calc(var(--p)*100%),color-mix(in srgb,#fff,var(--azul) calc(var(--q)*100%)));text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:.4rem;text-decoration-color:color-mix(in srgb,currentColor calc((1 - var(--p))*100%),transparent)}
+/* cartão do estado: mesma altura do mapa e toda a largura que sobra */
+#mapa{height:var(--mapa-h);scroll-margin-top:5.5rem;background:#fff}
+.cartao-estado{flex:1 1 0;min-width:0;width:auto;height:var(--mapa-h);display:flex;flex-direction:column;border-radius:1.25rem;background:#fff;border:1px solid rgb(16 34 138/.12);box-shadow:0 10px 30px rgb(16 34 138/.08);overflow:hidden}
+.cartao-foto{flex:1 1 0;min-height:8rem;position:relative;display:grid;place-items:center;background:#E9ECF6;color:#8a93c0;font-size:.85rem}
+.cartao-corpo{flex:none;padding:1.25rem 1.5rem 1.5rem}
+.cartao-vazio{margin:auto;max-width:28ch;padding:1.25rem;text-align:center;color:#5a6499;font-size:1rem;line-height:1.5}
+
+#mapa svg path.sm_state.selecionado{fill:var(--cor-real)!important;stroke:var(--azul)!important;stroke-width:1.6px;filter:none}
+
+/* ---------- v6: título no clima do logo retrô (brilho de fosforo + listras) ---------- */
+/* a fonte do título vem da CLASSE no <h1> (font-dusty-grunge, font-vankis, font-among...) */
+.hero-conteudo{position:absolute;left:var(--margem-x);right:var(--margem-x);bottom:clamp(3rem,13vh,8rem);display:flex;flex-direction:column;justify-content:flex-end;align-items:flex-start;color:#fffbe8;z-index:3;opacity:calc(1 - var(--q)*1.6)}
+.hero h1{margin:0 0 .9rem -.035em;font-size:clamp(5rem,min(21vw,31vh),22rem);line-height:.9;letter-spacing:.04em;font-weight:400;
+  text-shadow:0 0 .06em rgb(255 255 255/.9),0 0 .4em rgb(255 209 0/.55),-.006em 0 0 rgb(255 60 90/.3),.006em 0 0 rgb(0 210 255/.3)}
+
+/* ---------- v7: texto do banner em 3 níveis + duas composições ---------- */
+.hero .hero-texto{display:inline-block}
+.hero .hero-sub{margin:0;font-family:var(--fonte-subtitulo);font-weight:800;text-transform:uppercase;letter-spacing:.26em;font-size:clamp(1rem,1.9vw,1.45rem);text-shadow:0 0 10px rgb(255 255 255/.55),0 1px 8px rgb(0 0 0/.6)}
+.hero .hero-divisor{border:0;height:2px;margin:.7rem 0;background:#fff}
+.hero .hero-frase{margin:0;font-family:var(--fonte-subtitulo);font-weight:500;letter-spacing:.04em;font-size:clamp(.8rem,1.2vw,1rem);text-shadow:0 1px 8px rgb(0 0 0/.65)}
+/* composição A: texto à direita, sobre a parte colorida (foto original, pessoa à esquerda) */
+.hero--direita .hero-conteudo{left:auto;text-align:right;align-items:flex-end}
+/* composição B: foto espelhada (pessoa à direita) e texto à esquerda, sobre a parte colorida */
+.hero--espelhado .hero-foto{transform:scaleX(-1)}
+.hero--direita h1{margin:0 -.075em .9rem 0}
+
+/* ---------- v8: foto espelhada por padrão, texto do banner não interativo, animações de entrada ---------- */
+/* espelhada por padrão (pessoa à direita); "hero--direita" no <section> volta à foto original */
+.hero-foto{transform:scaleX(-1)}
+.hero--direita .hero-foto{transform:none}
+.hero--direita .hero-sub{background-position:right bottom}
+/* texto do banner: não selecionável, não arrastável e sem cliques */
+.hero{-webkit-user-select:none;user-select:none}
+.hero-conteudo{pointer-events:none;-webkit-user-drag:none}
+/* a linha branca é a borda do subtítulo (funciona com ou sem o <hr> no HTML) */
+.hero .hero-divisor{display:none}
+.hero .hero-sub{padding-bottom:.7rem;margin-bottom:.7rem;background:linear-gradient(#fff,#fff) left bottom/100% 2px no-repeat}
+/* animações de entrada (só definem o ponto de partida; o estado final é o normal de cada elemento) */
+@keyframes foto-entra{from{clip-path:inset(0 0 100% 0)}}
+@keyframes sobe{from{opacity:0;transform:translateY(1.4rem)}}
+@keyframes neon-liga{0%{opacity:0;transform:translateY(1.4rem)}30%{opacity:1}38%{opacity:.35}46%{opacity:1}54%{opacity:.6}62%,100%{opacity:1}}
+@keyframes linha-cresce{from{background-size:0 2px}}
+@keyframes desce{from{opacity:0;transform:translateY(-.8rem)}}
+.hero-foto{animation:foto-entra .9s cubic-bezier(.65,0,.35,1) backwards}
+.hero h1{animation:neon-liga 1.1s .35s cubic-bezier(.2,.8,.2,1) backwards}
+.hero .hero-sub{animation:sobe .7s .8s cubic-bezier(.2,.8,.2,1) backwards,linha-cresce .8s 1.1s ease-out backwards}
+.hero .hero-frase{animation:sobe .7s 1.2s cubic-bezier(.2,.8,.2,1) backwards}
+.topo>*{animation:desce .6s .5s ease-out backwards}
+html[data-movimento="reduzido"] :is(.hero-foto,.hero h1,.hero .hero-sub,.hero .hero-frase,.topo>*){animation:none}
+@media (prefers-reduced-motion:reduce){:is(.hero-foto,.hero h1,.hero .hero-sub,.hero .hero-frase,.topo>*){animation:none}}
+
+/* ---------- v8: nomes, seções iguais, entradas e transições ---------- */
+/* o texto do banner não é interativo (não seleciona, não arrasta) */
+.hero-conteudo,.hero-conteudo *{pointer-events:none;-webkit-user-select:none;user-select:none;-webkit-user-drag:none}
+/* três áreas do mesmo tamanho: Mapa (branco), Notícias (cinza suave), Sites (branco) */
+.mapa-secao,#noticias,#sites{min-height:100svh;display:flex;flex-direction:column;justify-content:center;margin-inline:calc(-1*var(--margem-x));padding:calc(var(--topo-h) + 2rem) var(--margem-x) 3rem;box-sizing:border-box}
+#noticias{background:#EFF1F6}
+.secao-titulo{margin:0 0 1.5rem;font-size:1.875rem;line-height:2.25rem;font-weight:700}
+#noticias h2,#sites h2{margin-bottom:1.5rem}
+.mapa-corpo{display:flex;gap:clamp(1rem,2.5vw,2.5rem);align-items:center}
+#mapa{scroll-margin-top:9rem}
+@media (max-width:860px){.mapa-corpo{flex-direction:column;align-items:stretch}.marca{display:none}.cartao-estado{height:auto}.cartao-foto{flex:none;aspect-ratio:16/10}}
+/* entrada das seções ao rolar (a classe "visivel" vem do banner.js) */
+.revelar>*{opacity:0;transform:translateY(1.5rem);transition:opacity .7s ease,transform .7s cubic-bezier(.2,.8,.2,1)}
+.revelar>*:nth-child(2){transition-delay:.12s}
+.revelar>*:nth-child(3){transition-delay:.24s}
+.revelar.visivel>*{opacity:1;transform:none}
+/* entrada do banner e do header */
+@keyframes sobe{from{opacity:0;transform:translateY(1.2rem)}}
+@keyframes linha{from{transform:scaleX(0)}}
+@keyframes desce{from{opacity:0;transform:translateY(-100%)}}
+@keyframes foto-entra{from{opacity:0}}
+@keyframes pop{from{opacity:0;transform:translateY(-6px) scale(.97)}}
+@keyframes pop-centro{from{opacity:0;transform:translateX(-50%) translateY(-6px) scale(.96)}}
+@keyframes aparece{from{opacity:0}}
+.topo{animation:desce .7s cubic-bezier(.2,.8,.2,1) .1s both}
+.hero-foto{animation:foto-entra 1.2s ease backwards}
+.hero h1{animation:sobe .9s cubic-bezier(.2,.8,.2,1) .2s both}
+.hero .hero-sub{animation:sobe .8s cubic-bezier(.2,.8,.2,1) .5s both}
+.hero .hero-divisor{transform-origin:left;animation:linha .8s cubic-bezier(.2,.8,.2,1) .65s both}
+.hero--direita .hero-divisor{transform-origin:right}
+.hero .hero-frase{animation:sobe .8s cubic-bezier(.2,.8,.2,1) .8s both}
+/* menus, painéis e botões */
+#configm:not(.hidden){animation:pop-centro .22s ease-out both}
+#panelmodal:not(.hidden){animation:pop .22s ease-out both}
+.busca-area:not(.hidden){animation:pop .2s ease-out both}
+#modal-overlay:not(.hidden){animation:aparece .25s ease both}
+#modal-panel{animation:pop .3s cubic-bezier(.2,.8,.2,1) both}
+#visualizador:not(.hidden){animation:aparece .2s ease both}
+button,select,input,.nav-item,.cartao-estado{transition:background-color .2s ease,border-color .2s ease,box-shadow .2s ease,opacity .2s ease,transform .2s ease}
+.icone-btn:hover{transform:scale(1.07)}
+.nav-item:active,.icone-btn:active{transform:scale(.97)}
+/* quem prefere menos movimento não vê animações */
+html[data-movimento="reduzido"] *,html[data-movimento="reduzido"] *::before,html[data-movimento="reduzido"] *::after{animation:none!important;transition:none!important}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}

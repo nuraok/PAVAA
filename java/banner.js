@@ -36,5 +36,15 @@
         window.scrollTo({ top: 0 });
     });
 
+    // seções entram suavemente ao aparecer na tela (pula se a pessoa prefere menos movimento)
+    const reduzido = raiz.dataset.movimento === 'reduzido' || window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    const secoes = ['#primeira-tela', '#noticias', '#sites'].map((s) => document.querySelector(s)).filter(Boolean);
+    if (!reduzido && 'IntersectionObserver' in window) {
+        const obs = new IntersectionObserver((itens) => itens.forEach((i) => {
+            if (i.isIntersecting) { i.target.classList.add('visivel'); obs.unobserve(i.target); }
+        }), { threshold: 0.15 });
+        secoes.forEach((el) => { el.classList.add('revelar'); obs.observe(el); });
+    }
+
     atualizar();
 })();
